@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { buildDiscordSummary, updatePeriod, checkCounts, newCheck } from "./utils/earnIncome";
+import { buildDiscordSummary, updatePeriod, checkCounts, newCheck, assuranceTotal, withCheckDefaults } from "./utils/earnIncome";
 import type { PeriodField, PeriodState } from "./utils/earnIncome";
 import type { DiscordSummaryInput } from "./utils/earnIncome";
 import "./App.css";
@@ -76,6 +76,7 @@ export default function App() {
   // Main state, broken out for clarity (parity with Crafting App)
   const [entryMode, setEntryMode] = useState<"checks" | "manual">("checks");
   const [checks, setChecks] = useState<IncomeCheck[]>([newCheck(1)]);
+  const [characterLevel, setCharacterLevel] = useState("");
   const [character, setCharacter] = useState("");
   const [period, setPeriod] = useState<PeriodState>(() => ({
     startDate: "", days: "", endDate: "", edited: [], error: "",
@@ -86,6 +87,7 @@ export default function App() {
   const activeSkill = skills[selectedSkill];
   const skill = activeSkill.name;
   const proficiency = activeSkill.proficiency;
+  const defaultAssurance = assuranceTotal(characterLevel, proficiency);
   const hasExperiencedProfessional = activeSkill.experienced;
   const [description, setDescription] = useState("");
   const [difficulty, setDifficulty] = useState(0);
@@ -156,7 +158,7 @@ export default function App() {
     }
     try {
       const safeInput = buildInput();
-      const effectiveChecks = checks.map(check => ({ ...check, modifier: check.modifier || activeSkill.modifier }));
+      const effectiveChecks = checks.map(check => withCheckDefaults(check, activeSkill.modifier, defaultAssurance));
       if (entryMode === "checks") {
         safeInput.counts = checkCounts(effectiveChecks, safeInput.taskLevel, safeInput.days, safeInput.dcAdjustment);
         safeInput.applyOneResultToAllDays = false;
@@ -198,7 +200,7 @@ export default function App() {
               <h2>How to Use</h2>
               <details>
                 <summary>Character &amp; saves</summary>
-                <p>Enter a character name and add skills with their modifiers and proficiency. Skill Used selects the skill for this job. Enable Experienced Professional only when it applies.</p>
+                <p>Enter a character name and level, then add skills with their modifiers and proficiency. Skill Used selects the skill for this job. Enable Experienced Professional only when it applies.</p>
                 <p>Save keeps character skills and sheet templates in this browser. Load restores them; Export and Import transfer backups between devices. Confirm before replacing a matching name. Work entries and rolls are not saved.</p>
               </details>
               <details>
@@ -208,7 +210,7 @@ export default function App() {
               </details>
               <details>
                 <summary>Checks &amp; manual results</summary>
-                <p>Check List accepts a d20 face plus modifier, a known roll total plus die status, or an Assurance total (10 + proficiency bonus). Rolled checks use the selected skill modifier unless overridden. Natural 1 and 20 change the outcome by one degree.</p>
+                <p>Check List accepts a d20 face plus modifier, a known roll total plus die status, or an Assurance total. Assurance prefills from character level and skill proficiency; edit it for an exception or clear it to restore the calculated value. Rolled checks use the selected skill modifier unless overridden. Natural 1 and 20 change the outcome by one degree.</p>
                 <p>Assign Days covered to each check; their total must match the period. Add Check supports multiple checks. Each completed check previews its result and earnings.</p>
                 <p>Manual Counts accepts days for each outcome. To apply one outcome to the whole period, check Apply one result to all downtime days and enter 1 in exactly one outcome field.</p>
               </details>
@@ -236,7 +238,7 @@ export default function App() {
         >
           <fieldset className="form-section">
           <legend>Character</legend>
-          {/* Character Name */}
+          <div className="character-identity-row">
           <label>
             Character Name
             <input
@@ -246,13 +248,16 @@ export default function App() {
               placeholder="Bob the Barbarian"
             />
           </label>
+          <label>Level<input type="number" min={1} max={20} step={1} value={characterLevel} placeholder="1–20" onChange={e => { setCharacterLevel(e.target.value); setOutput(""); setError(""); setCopied(false); }} /></label>
+          </div>
 
-          <CharacterSaves name={character} skills={skills} selectedSkill={selectedSkill} sheetSettings={sheetSettings} onSave={profile => {
+          <CharacterSaves level={characterLevel} name={character} skills={skills} selectedSkill={selectedSkill} sheetSettings={sheetSettings} onSave={profile => {
             setSheetOwner(profileKey(profile.name)); setSheetSettings(loadSheetSettings(profile));
           }} onLoad={profile => {
             if (sheetSettingsDirty(sheetSettings) && !window.confirm("Discard unsaved sheet layout changes and load this character?")) return false;
             setSheetOwner(profileKey(profile.name)); setSheetSettings(loadSheetSettings(profile));
             setCharacter(profile.name);
+            setCharacterLevel(profile.level === undefined ? "" : String(profile.level));
             setSkills(profile.skills.map(saved => ({ ...saved, modifier: String(saved.modifier) })));
             setSelectedSkill(profile.selectedSkill);
             setOutput(""); setError(""); setCopied(false);
@@ -370,7 +375,7 @@ export default function App() {
             <button type="button" aria-pressed={entryMode === "manual"} onClick={() => { setEntryMode("manual"); setOutput(""); setError(""); }}>Manual Counts</button>
           </div>
           {entryMode === "checks" ? <CheckList
-            checks={checks} dcAdjustment={dcAdjustment} defaultModifier={activeSkill.modifier} days={Number(days)} level={Number(taskLevel)} proficiency={proficiency}
+            checks={checks} defaultAssurance={defaultAssurance} dcAdjustment={dcAdjustment} defaultModifier={activeSkill.modifier} days={Number(days)} level={Number(taskLevel)} proficiency={proficiency}
             experienced={hasExperiencedProfessional}
             onChange={value => { setChecks(value); setOutput(""); setError(""); setCopied(false); }}
           /> : <>

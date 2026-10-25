@@ -4,7 +4,7 @@ import { validateSheetLayout, type SheetLayout } from './sheetLayout';
 import { loadSheetSettings, type SheetTemplate } from './sheetTemplates';
 
 export type CharacterSkill = { name: string; modifier: number | string; proficiency: Proficiency; experienced: boolean };
-export type CharacterProfile = { name: string; skills: CharacterSkill[]; selectedSkill: number;
+export type CharacterProfile = { name: string; level?: number; skills: CharacterSkill[]; selectedSkill: number;
   sheetLayout?: SheetLayout; sheetTemplates?: SheetTemplate[]; activeSheetTemplate?: string };
 export type SkillDraft = Omit<CharacterSkill, 'modifier'> & { modifier: string };
 export const storageKey = 'pf2e-earn-income.characters.v1';
@@ -34,6 +34,10 @@ export function validateProfile(value: unknown): CharacterProfile {
     throw new Error('Choose a skill for this character.');
   }
   const profile: CharacterProfile = { name: value.name.trim(), skills, selectedSkill: value.selectedSkill };
+  if (value.level !== undefined) {
+    if (typeof value.level !== 'number' || !Number.isInteger(value.level) || value.level < 1 || value.level > 20) throw new Error('Enter a character level from 1 to 20.');
+    profile.level = value.level;
+  }
   if (value.sheetLayout !== undefined) profile.sheetLayout = validateSheetLayout(value.sheetLayout);
   if (value.sheetTemplates !== undefined) {
     if (typeof value.activeSheetTemplate !== 'string') throw new Error('Select a saved sheet template.');
@@ -45,8 +49,8 @@ export function validateProfile(value: unknown): CharacterProfile {
   return profile;
 }
 
-export function profileFromDraft(name: string, skills: SkillDraft[], selectedSkill: number): CharacterProfile {
-  return validateProfile({ name, selectedSkill, skills: skills.map(skill => ({ ...skill, modifier: /^[-+]?\d+$/.test(skill.modifier.trim()) ? Number(skill.modifier) : skill.modifier })) });
+export function profileFromDraft(name: string, skills: SkillDraft[], selectedSkill: number, level = ''): CharacterProfile {
+  return validateProfile({ name, selectedSkill, ...(level.trim() ? { level: Number(level) } : {}), skills: skills.map(skill => ({ ...skill, modifier: /^[-+]?\d+$/.test(skill.modifier.trim()) ? Number(skill.modifier) : skill.modifier })) });
 }
 
 export function parseProfiles(text: string): CharacterProfile[] {

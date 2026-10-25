@@ -89,3 +89,16 @@ test('modifier expressions resolve safely and preserve natural die rules',()=>{
  assert.equal(e.resolveCheck({...e.newCheck(1),die:'20',modifier:'9+1[item]'},1).result,'criticalSuccess');
  assert.equal(e.resolveCheck({...e.newCheck(1),method:'assurance',total:'15',modifier:'invalid'},1).total,15);
 });
+
+test('Assurance defaults use character level and rank while preserving overrides and other methods',()=>{
+ for(const [rank,bonus] of [['trained',2],['expert',4],['master',6],['legendary',8]]) assert.equal(e.assuranceTotal('5',rank),String(15+bonus));
+ for(const level of ['', '0','21','1.5','oops']) assert.equal(e.assuranceTotal(level,'trained'),'');
+ const check={...e.newCheck(1),method:'assurance'};
+ const automatic=e.withCheckDefaults(check,'9+1[item]',e.assuranceTotal('5','expert'));
+ assert.equal(automatic.total,'19'); assert.equal(e.resolveCheck(automatic,1).total,19);
+ assert.equal(e.withCheckDefaults({...check,total:'17'},'20','23').total,'17');
+ assert.equal(e.withCheckDefaults({...check,method:'total'},'20','23').total,'');
+ assert.equal(e.withCheckDefaults(check,'20','').total,'');
+ assert.equal(e.withCheckDefaults(check,'20','20').total,'20');
+ assert.equal(formatSheetRow(input,[automatic]).split('\t')[8],'19');
+});

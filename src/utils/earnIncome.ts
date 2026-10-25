@@ -368,3 +368,15 @@ export function parseSkillModifier(expression: string): number {
   if (Math.abs(total) > 1000) throw invalid();
   return total;
 }
+
+export function assuranceTotal(characterLevel: string, proficiency: Proficiency): string {
+  if (!characterLevel.trim()) return '';
+  const level = Number(characterLevel);
+  if (!Number.isInteger(level) || level < 1 || level > 20) return '';
+  return String(10 + level + { trained: 2, expert: 4, master: 6, legendary: 8 }[proficiency]);
+}
+
+export function withCheckDefaults(check: IncomeCheck, modifier: string, assurance: string): IncomeCheck {
+  return { ...check, modifier: check.modifier || modifier,
+    total: check.method === 'assurance' && check.total === '' ? assurance : check.total };
+}

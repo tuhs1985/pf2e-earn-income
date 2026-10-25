@@ -21,13 +21,13 @@ A mobile-friendly Pathfinder Second Edition downtime calculator that turns work 
 
 ### 1. Character, skills, and saves
 
-Under Character, choose **Skill Used** for the current job. Edit its name, modifier, proficiency, and Experienced Professional setting. **Add Skill** and **Remove Skill** manage the character's skill list. One selected skill applies to all checks in a summary.
+Enter **Character Level** (1–20) to prefill Assurance. Older profiles leave level blank until you enter and save it. Under Character, choose **Skill Used** for the current job. Edit its name, modifier, proficiency, and Experienced Professional setting. **Add Skill** and **Remove Skill** manage the character's skill list. One selected skill applies to all checks in a summary.
 
 Skill modifiers and per-check overrides accept addition/subtraction with optional bracketed notes, such as `9+1[item]` or `12-2[penalty]`. The total appears beside Skill modifier; saves preserve the expression. Notes do not enforce bonus stacking rules. Use whole-number terms and a total from −1000 to 1000. Existing numeric saves still load. Assurance is unchanged.
 
 **Save, Load, Delete, Export, Import** appear directly below the character name:
 
-- Save stores the character name, skill list, selected skill, sheet templates, and active template in this browser. New names create new profiles; matching names (ignoring case and surrounding spaces) require confirmation before replacement.
+- Save stores the character name, level, skill list, selected skill, sheet templates, and active template in this browser. New names create new profiles; matching names (ignoring case and surrounding spaces) require confirmation before replacement.
 - Load restores character settings while keeping the current downtime and work entries.
 - Delete asks for confirmation and removes the stored profile, keeping the current form values.
 - Export downloads all saved Earn Income profiles as JSON.
@@ -71,11 +71,11 @@ Each row represents one check and the days it covers.
 | --- | --- |
 | d20 + modifier | Actual d20 face (1–20); uses the selected character skill modifier unless overridden |
 | Known roll total | Final total and die status: Normal (2–19), Natural 1, or Natural 20 |
-| Assurance | Assurance total: 10 + proficiency bonus, excluding other modifiers |
+| Assurance | Prefilled as 10 + character level + rank bonus (trained 2, expert 4, master 6, legendary 8); editable |
 
 Task level plus the difficulty and manual adjustments supplies the DC. Meeting the DC succeeds; reaching DC + 10 critically succeeds; reaching DC − 10 or lower critically fails. Natural 20 improves the result by one degree and natural 1 worsens it by one degree. Neither is an automatic critical outcome. Assurance has no natural-die adjustment.
 
-Rolled checks inherit the selected character's skill modifier. **Modifier override** applies a temporary full modifier to that check; clear it to inherit again. Overrides remain when switching characters or skills, so review them before generating. Known roll totals and Assurance values are entered independently.
+Rolled checks inherit the selected character's skill modifier. **Modifier override** applies a temporary full modifier to that check; clear it to inherit again. Overrides remain when switching characters or skills, so review them before generating. Known roll totals are entered independently. Assurance updates with character level and selected skill proficiency unless its total is manually overridden. Clear an override to restore automatic calculation. Without a character level, enter Assurance manually. Item bonuses and modifier expressions do not affect Assurance.
 
 The first row follows the whole downtime period until you edit its **Days covered** or add another check. **Add Check** preserves existing day allocations and creates a new row with blank days. Adjust the rows until the counter matches the downtime period. **Remove** deletes a row without reallocating its days.
 

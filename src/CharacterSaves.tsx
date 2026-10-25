@@ -4,8 +4,8 @@ import { type CharacterProfile, type SkillDraft, storageKey, profileKey, profile
 
 import { savedSheetSettings, type SheetSettings } from './utils/sheetTemplates';
 
-type Props = { name: string; skills: SkillDraft[]; selectedSkill: number; sheetSettings: SheetSettings; onSave: (p: CharacterProfile) => void; onLoad: (p: CharacterProfile) => void | boolean };
-export default function CharacterSaves({ name, skills, selectedSkill, sheetSettings, onSave, onLoad }: Props) {
+type Props = { name: string; level: string; skills: SkillDraft[]; selectedSkill: number; sheetSettings: SheetSettings; onSave: (p: CharacterProfile) => void; onLoad: (p: CharacterProfile) => void | boolean };
+export default function CharacterSaves({ name, level, skills, selectedSkill, sheetSettings, onSave, onLoad }: Props) {
   const [loaded, setLoaded] = useState<string>();
   const [picker, setPicker] = useState<'load' | 'delete' | null>(null);
   const [profiles, setProfiles] = useState<CharacterProfile[]>([]);
@@ -55,7 +55,7 @@ export default function CharacterSaves({ name, skills, selectedSkill, sheetSetti
   }
   function save() { attempt(() => {
     const settings = savedSheetSettings(sheetSettings);
-    const profile = { ...profileFromDraft(name, skills, selectedSkill), sheetLayout: settings.layout, sheetTemplates: settings.templates, activeSheetTemplate: settings.active };
+    const profile = { ...profileFromDraft(name, skills, selectedSkill, level), sheetLayout: settings.layout, sheetTemplates: settings.templates, activeSheetTemplate: settings.active };
     const current = read();
     const replacing = current.filter(p => profileKey(p.name) === profileKey(profile.name));
     if (replacing.length && !window.confirm(`Overwrite saved character${replacing.length > 1 ? 's' : ''}: ${replacing.map(p => p.name).join(', ')}?`)) return;

@@ -487,3 +487,6 @@ footer a:hover {
 
 .modifier-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem; }
 .modifier-total { font-size: .75rem; color: #bbb; }
+
+.character-identity-row { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem; align-items: end; gap: .5rem; }
+.character-identity-row > label { min-width: 0; }

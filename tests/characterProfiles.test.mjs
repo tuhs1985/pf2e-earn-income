@@ -25,3 +25,10 @@ test('modifier expressions survive character backups and numeric saves remain co
  assert.equal(parseProfiles(serializeProfiles([profile]))[0].skills[0].modifier, '9+1[item]-2[penalty]');
  assert.equal(parseProfiles(serializeProfiles([a]))[0].skills[0].modifier, 12);
 });
+
+test('character level round trips, remains optional for legacy saves, and validates strictly', () => {
+  const profile = profileFromDraft('Alice', [{...a.skills[0], modifier:'9+1[item]'}], 0, '5');
+  assert.equal(parseProfiles(serializeProfiles([profile]))[0].level, 5);
+  assert.equal(validateProfile(a).level, undefined);
+  for (const level of [0,21,1.5,'5',null]) assert.throws(()=>validateProfile({...a,level}));
+});
