@@ -1,0 +1,21 @@
+# Current checkpoint - 2026-12-02
+
+Responsive Earn Income workspace implemented locally on main at base ad042b8. See [change tasks](openspec/changes/responsive-workspace/tasks.md) and [verification](docs/verification/2026-12-02-responsive-workspace.md). Prior uncommitted workflow adoption records and README edits were preserved. App.tsx and App.css now add CSS-only 830px 53/47 panes, with Results & Rolls and Generate Summary on the right in a shared outer form and a full-width title and Show Instructions above the scrolling panes; calculations/saves are unchanged.
+
+Next action: owner reviews the local adaptation; actual folding-phone/PWA verification is still outstanding and distinct from successful headless Edge emulation. Do not commit, push, deploy, sync or archive without authorization. Sol Light remains the preference; helpers require permission. No owned browser/preview from this test remains.
+
+## Earlier checkpoint (preserved)
+
+# Current checkpoint â€” 2026-11-30
+
+Workflow adoption is implemented locally on main, based on ad042b8. Initial checkout was clean. Current edits are README plus new AGENTS, docs and openspec records only; application code, tests, dependencies and distribution assets remain untouched. The authoritative scope/tasks are [adopt-repository-workflow](openspec/changes/adopt-repository-workflow/tasks.md); standing rules are in [AGENTS](AGENTS.md).
+
+Read the [verification record](docs/verification/2026-11-30-workflow-adoption.md), inspect actual Git state, and follow the owner’s confirmed Sol Light preference. At that checkpoint, no product work was queued. Await the owner's review or next request; do not commit, push, publish, sync or archive without authorization. User confirmed Sol Light and requires permission before any helper is used. Installed local CLI/skills are available but need provisioning on other machines.
+
+## Session summary
+
+- OpenSpec 1.16.1 initialized locally with --tools none; no installs or global edits.
+- One planning authority; supported process-only spec skipping, no imported product backlog.
+- Lean delegation/model policy, proportional evidence and production boundaries documented.
+- Strict OpenSpec validation and documentation/diff checks passed; app checks deliberately unrun.
+- No helpers or new background processes owned by this adoption task; no vault changes.

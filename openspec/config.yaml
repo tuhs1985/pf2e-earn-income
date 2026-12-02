@@ -1,0 +1,24 @@
+schema: spec-driven
+context: |
+  OpenSpec is the sole authority for scoped requirements, design and tasks.
+  Read AGENTS.md and docs/workflow.md. Superpowers execution practices refine
+  these artifacts; never create a competing docs/superpowers plan.
+  Preserve backward-compatible browser saves, local calendar dates, safe data
+  imports, spreadsheet formula protection and compact mobile layouts.
+  This active GitHub Pages distribution ships dist only; process artifacts
+  belong outside src/public and production dependencies.
+rules:
+  proposal:
+    - State non-goals and assumptions; do not invent application requirements for process-only work.
+  design:
+    - Cover affected interfaces, compatibility and failure/recovery where applicable.
+  tasks:
+    - Include proportional acceptance evidence and affected documentation updates.
+operations:
+  apply:
+    guidance:
+      - Use inline implementation by default and the model limits in AGENTS.md.
+      - Check tasks only against observed acceptance evidence.
+  archive:
+    guidance:
+      - Archive only verified completed scope with authorization; archiving is not release approval.

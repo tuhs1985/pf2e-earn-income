@@ -114,6 +114,10 @@ Default columns are Activity, Date, Character, Description, Status, Task Level, 
 
 **Edit columns** to show/hide, rename, reorder, add blank cells, or negate numeric values. Save a character to store up to ten named templates, including Default. **New** begins with the current arrangement; the same **Save** button saves the new name. Character backups include templates and the active selection. Default cannot be deleted. Switching templates warns before discarding unsaved edits. Older single-layout saves load as Default; older character-only saves use the default columns. Layout export/import transfers one layout; imported edits stay in the working preview until saved. Text is protected from spreadsheet formula interpretation.
 
+## Responsive workspace
+
+Below 830 CSS pixels, the form and results stack with normal page scrolling. At 830px and wider, the title and Show Instructions span both panes above the scrolling area, character and downtime inputs occupy the left pane and Results & Rolls, Generate Summary, output, sheet controls and footer occupy the right. The usable width is split 53/47 with a 12px gap, up to a 1080px container. Both panes scroll independently. Resizing preserves entered values and the selected output view; no device or fold-state detection is used.
+
 ## Scope
 
 All check rows use the same task level, DC adjustments, proficiency, skill, and feat setting. Use separate summaries for different jobs or proficiency settings. The tool calculates payouts; the GM determines job availability, permitted duration, and any custom DC or other special rules. Use Manual Adj. for additional GM adjustments.
@@ -158,21 +162,11 @@ The deploy command automatically runs the production build through predeploy, th
 
 Keep public/CNAME, the PWA icons, and the manifest configuration when changing deployment assets. The dist directory is generated output and is ignored by Git. The repository is also an active distribution workspace, so generated files and installed dependencies can be present locally.
 
-## Project map
+## Contributor workflow
 
-| Location | Purpose |
-| --- | --- |
-| src/App.tsx | Main form, date state, entry-mode selection, and summary generation |
-| src/CheckList.tsx | Check rows, day allocations, and live result previews |
-| src/utils/earnIncome.ts | Income table, check resolution, earnings, dates, and summary formatting |
-| src/SheetOutput.tsx, src/SheetOutput.css | Sheet preview, column editor, and template controls |
-| src/utils/sheetOutput.ts, src/utils/sheetLayout.ts, src/utils/sheetTemplates.ts | Sheet values, layout validation, and templates |
-| src/CharacterSaves.tsx, src/utils/characterProfiles.ts | Character saves and JSON backups |
-| src/PopoverHelp.tsx | Information popovers |
-| src/App.css, src/PopoverHelp.css | Form layout and component styling |
-| tests/earnIncome.test.mjs | Calculation and date regression tests |
-| public/ | Custom domain and static PWA assets |
-| vite.config.ts | Vite build and PWA configuration |
+Read [AGENTS.md](AGENTS.md), the [development workflow](docs/workflow.md), and the latest [handoff](HANDOFF.md) before changes. OpenSpec owns requirements and planning; Superpowers supplies implementation, debugging, review and verification practices. Installed OpenSpec is a developer CLI, not an application dependency. Use `openspec context --json` and `openspec list --json` to inspect local planning state. Do not install or upgrade tooling without authorization.
+
+The [repository map](docs/repository-map.md) identifies source, test and deployment entry points. Workflow records stay outside the shipped website. Commit, push and publish require explicit authorization.
 
 ## License
 

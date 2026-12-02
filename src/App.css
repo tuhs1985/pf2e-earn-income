@@ -89,7 +89,7 @@ h1 {
   margin-top: 0.5em;
 }
 
-form.form-card {
+.form-card {
   background: #262626;
   padding: 1.25rem;
   border-radius: 1rem;
@@ -370,7 +370,7 @@ footer a:hover {
 }
 
 @media (max-width: 440px) {
-  form.form-card {
+  .form-card {
     padding: .6rem;
   }
   .form-section .form-row {
@@ -490,3 +490,39 @@ footer a:hover {
 
 .character-identity-row { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem; align-items: end; gap: .5rem; }
 .character-identity-row > label { min-width: 0; }
+
+
+.workspace-empty { display: none; }
+@media (min-width: 830px) {
+  .inner-container { width: min(calc(100vw - 1rem), 1080px); max-width: none; }
+  .income-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 53fr) minmax(0, 47fr);
+    column-gap: 12px;
+    row-gap: 4px;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
+  }
+  .income-workspace > .workspace-header { grid-column: 1 / -1; min-height: 0; max-height: 45dvh; overflow: auto; }
+  .income-input-pane, .income-results-pane {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    padding-bottom: .5rem;
+  }
+  .workspace-empty { display: block; margin: .6rem 0 0; padding: 1.25rem; background: #262626; border-radius: 1rem; color: #ccc; }
+  .income-results-pane .output-controls button { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (min-width: 830px) and (max-width: 960px) {
+  .income-results-pane .output-controls button { padding-inline: .35rem; font-size: .875rem; }
+  .income-results-pane .sheet-layout-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.income-workspace { margin: 0; }
+@media (max-width: 829px) {
+  .income-input-pane > .form-card { border-radius: 1rem 1rem 0 0; padding-bottom: .6rem; }
+  .income-results-pane > .form-card { border-radius: 0 0 1rem 1rem; padding-top: 0; }
+}

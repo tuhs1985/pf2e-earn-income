@@ -179,6 +179,15 @@ export default function App() {
   return (
     <div className="app-container">
       <div className="inner-container">
+        <form
+          className="income-workspace"
+          onSubmit={e => {
+            e.preventDefault();
+            handleGenerate();
+          }}
+          autoComplete="off"
+        >
+        <div className="workspace-header">
 		<div className="header-container" style={{ position: "relative" }}>
 		  {!isStandalone && (
 			<ReturnButton />
@@ -228,14 +237,9 @@ export default function App() {
             </div>
           )}
         </div>
-        <form
-          className="form-card"
-          onSubmit={e => {
-            e.preventDefault();
-            handleGenerate();
-          }}
-          autoComplete="off"
-        >
+        </div>
+        <section className="income-input-pane" aria-label="Earn Income inputs">
+        <div className="form-card">
           <fieldset className="form-section">
           <legend>Character</legend>
           <div className="character-identity-row">
@@ -368,6 +372,10 @@ export default function App() {
 
           </fieldset>
 
+        </div>
+        </section>
+        <section className="income-results-pane" aria-label="Earn Income results">
+        <div className="form-card">
           <fieldset className="form-section">
           <legend>Results &amp; Rolls</legend>
           <div className="entry-mode" role="group" aria-label="Result entry mode">
@@ -465,7 +473,7 @@ export default function App() {
           </fieldset>
 
           <button type="submit">Generate Summary</button>
-        </form>
+        </div>
 
         {/* Error message display */}
         {error && (
@@ -473,6 +481,8 @@ export default function App() {
             {error}
           </div>
         )}
+
+        {!output && <p className="workspace-empty">Generate a summary to see your results here.</p>}
 
         {copied && (
           <div className="copied-toast">
@@ -506,6 +516,8 @@ export default function App() {
             </a>.
           </p>
           </footer>
+        </section>
+        </form>
       </div>
     </div>
   );
