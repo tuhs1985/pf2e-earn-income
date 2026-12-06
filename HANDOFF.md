@@ -1,3 +1,9 @@
+# Current checkpoint - 2026-12-06
+
+Check outcomes now include (Assurance N) or (Roll N) in Summary and Sheet Status; days with distinct method/total/outcome are shown separately. See [change](openspec/changes/label-assurance-results/tasks.md) and [verification](docs/verification/2026-12-06-assurance-output.md). Work is uncommitted on main based on ee0727b. Owner review is next; no publishing authorization. Sol Light preference and permission-before-helper policy remain.
+
+## Previous checkpoint (historical; responsive layout was published as ee0727b)
+
 # Current checkpoint - 2026-12-02
 
 Responsive Earn Income workspace implemented locally on main at base ad042b8. See [change tasks](openspec/changes/responsive-workspace/tasks.md) and [verification](docs/verification/2026-12-02-responsive-workspace.md). Prior uncommitted workflow adoption records and README edits were preserved. App.tsx and App.css now add CSS-only 830px 53/47 panes, with Results & Rolls and Generate Summary on the right in a shared outer form and a full-width title and Show Instructions above the scrolling panes; calculations/saves are unchanged.

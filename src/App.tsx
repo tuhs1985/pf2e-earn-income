@@ -163,7 +163,7 @@ export default function App() {
         safeInput.counts = checkCounts(effectiveChecks, safeInput.taskLevel, safeInput.days, safeInput.dcAdjustment);
         safeInput.applyOneResultToAllDays = false;
       }
-      const summary = buildDiscordSummary(safeInput);
+      const summary = buildDiscordSummary(safeInput, entryMode === "checks" ? effectiveChecks : undefined);
       setSheetRow(formatSheetRow(safeInput, entryMode === "checks" ? effectiveChecks : undefined));
       setOutput(summary);
       navigator.clipboard?.writeText(summary).then(() => {

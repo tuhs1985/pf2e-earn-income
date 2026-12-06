@@ -73,7 +73,7 @@ Each row represents one check and the days it covers.
 | Known roll total | Final total and die status: Normal (2–19), Natural 1, or Natural 20 |
 | Assurance | Prefilled as 10 + character level + rank bonus (trained 2, expert 4, master 6, legendary 8); editable |
 
-Task level plus the difficulty and manual adjustments supplies the DC. Meeting the DC succeeds; reaching DC + 10 critically succeeds; reaching DC − 10 or lower critically fails. Natural 20 improves the result by one degree and natural 1 worsens it by one degree. Neither is an automatic critical outcome. Assurance has no natural-die adjustment.
+Task level plus the difficulty and manual adjustments supplies the DC. Meeting the DC succeeds; reaching DC + 10 critically succeeds; reaching DC − 10 or lower critically fails. Natural 20 improves the result by one degree and natural 1 worsens it by one degree. Neither is an automatic critical outcome. Assurance has no natural-die adjustment. Generated Summary and Sheet Status include the method and total, such as `Success (Assurance 18)` or `Success (Roll 23)`. Mixed periods list days separately when their outcome, method or total differs.
 
 Rolled checks inherit the selected character's skill modifier. **Modifier override** applies a temporary full modifier to that check; clear it to inherit again. Overrides remain when switching characters or skills, so review them before generating. Known roll totals are entered independently. Assurance updates with character level and selected skill proficiency unless its total is manually overridden. Clear an override to restore automatic calculation. Without a character level, enter Assurance manually. Item bonuses and modifier expressions do not affect Assurance.
 

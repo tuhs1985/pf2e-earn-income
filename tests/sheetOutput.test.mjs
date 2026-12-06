@@ -15,7 +15,7 @@ test('Earn Income mapping uses end date, task DC, numeric total income and inclu
 test('single checks and mixed Assurance checks retain meaningful totals and methods',()=>{
  const check={...e.newCheck(1),method:'assurance',total:'17'};
  let cells=formatSheetRow(input,[check]).split('\t'); assert.equal(cells[7],'TRUE');assert.equal(cells[8],'17');
- cells=formatSheetRow(input,[check,{...check,method:'total'}]).split('\t');assert.equal(cells[7],'Mixed');assert.equal(cells[8],'');
+ cells=formatSheetRow(input,[{...check,days:'2'},{...check,method:'total',days:'1'}]).split('\t');assert.equal(cells[7],'Mixed');assert.equal(cells[8],'');
 });
 test('single-period and Experienced Professional income match summary math',()=>{
  const data={...input,applyOneResultToAllDays:true,hasExperiencedProfessional:true,counts:{criticalSuccess:0,success:0,failure:0,criticalFailure:1}};
@@ -101,4 +101,26 @@ test('Assurance defaults use character level and rank while preserving overrides
  assert.equal(e.withCheckDefaults(check,'20','').total,'');
  assert.equal(e.withCheckDefaults(check,'20','20').total,'20');
  assert.equal(formatSheetRow(input,[automatic]).split('\t')[8],'19');
+});
+
+test('Assurance outcomes are labelled separately in summary and sheet status',()=>{
+ const assured={...e.newCheck(1),method:'assurance',total:'17',days:'2'};
+ const rolled={...e.newCheck(2),method:'total',total:'17',days:'1'};
+ assert.match(e.buildDiscordSummary(input,[assured,rolled]),/2 × Successes \(Assurance 17\), 1 × Successes/);
+ assert.equal(formatSheetRow(input,[{...assured,days:null}]).split('\t')[4],'Success (Assurance 17)');
+ assert.equal(formatSheetRow(input,[assured,rolled]).split('\t')[4],'2 x Success (Assurance 17); 1 x Success (Roll 17)');
+ assert.doesNotMatch(e.buildDiscordSummary(input),/Assurance/);
+ assert.equal(formatSheetRow(input).split('\t')[4],'Success');
+ const failed={...assured,total:'0',days:null};
+ const data={...input,hasExperiencedProfessional:true};
+ assert.match(e.buildDiscordSummary(data,[failed]),/3 × Failures \(Assurance 0\)/);
+ assert.equal(formatSheetRow(data,[failed]).split('\t')[4],'Failure (Assurance 0)');
+});
+
+test('roll values are displayed and differing totals stay separate',()=>{
+ const a={...e.newCheck(1),method:'total',total:'18',days:'1'};
+ const b={...a,id:2,total:'19',days:'2'};
+ assert.equal(formatSheetRow(input,[a,b]).split('\t')[4],'1 x Success (Roll 18); 2 x Success (Roll 19)');
+ assert.match(e.buildDiscordSummary(input,[a,b]),/Successes \(Roll 18\).*Successes \(Roll 19\)/);
+ assert.equal(formatSheetRow(input,[{...a,days:null}]).split('\t')[4],'Success (Roll 18)');
 });

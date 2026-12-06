@@ -242,7 +242,7 @@ function calculateStartDate(endDate: string, days: number): string {
   }
   return formatMMDD(start);
 }
-export function buildDiscordSummary(data: DiscordSummaryInput): string {
+export function buildDiscordSummary(data: DiscordSummaryInput, checks?: IncomeCheck[]): string {
   const dc = taskDC(data.taskLevel, data.dcAdjustment);
   const dailyCounts = countsForDays(data.counts, data.days, data.applyOneResultToAllDays);
   const money = copperToString(totalEarnings(data.taskLevel, data.proficiency, dailyCounts, data.hasExperiencedProfessional));
@@ -267,7 +267,10 @@ export function buildDiscordSummary(data: DiscordSummaryInput): string {
   if (remainingCritFailures > 0) {
     resultsArray.push(`${remainingCritFailures} × Critical Failures`);
   }
-  const resultsText = resultsArray.length > 0 ? resultsArray.join(", ") : "None";
+  const labelled = checks?.length
+    ? checkResultGroups(data, checks).map(group => `${group.count} × ${{ criticalSuccess: 'Critical Successes', success: 'Successes', failure: 'Failures', criticalFailure: 'Critical Failures' }[group.result]} (${group.assured ? 'Assurance' : 'Roll'} ${group.total})`)
+    : resultsArray;
+  const resultsText = labelled.length > 0 ? labelled.join(", ") : "None";
   const rollsLink = data.rollsLink.trim().replace(/[\s<>]/g, char => encodeURIComponent(char));
   const resultsLine = `**Results:** ${rollsLink ? `[${resultsText}](<${rollsLink}>)` : resultsText}`;
 
@@ -379,4 +382,21 @@ export function assuranceTotal(characterLevel: string, proficiency: Proficiency)
 export function withCheckDefaults(check: IncomeCheck, modifier: string, assurance: string): IncomeCheck {
   return { ...check, modifier: check.modifier || modifier,
     total: check.method === 'assurance' && check.total === '' ? assurance : check.total };
+}
+
+// Keep distinct methods and totals visible while grouping matching checks' days.
+export function checkResultGroups(input: DiscordSummaryInput, checks: IncomeCheck[]): { result: Result; count: number; assured: boolean; total: number }[] {
+  checkCounts(checks, input.taskLevel, input.days, input.dcAdjustment);
+  const groups: { result: Result; count: number; assured: boolean; total: number }[] = [];
+  for (const check of checks) {
+    const resolved = resolveCheck(check, input.taskLevel, input.dcAdjustment);
+    const result = input.hasExperiencedProfessional && resolved.result === 'criticalFailure' ? 'failure' : resolved.result;
+    const assured = check.method === 'assurance';
+    const count = check.days === null ? input.days : Number(check.days);
+    const existing = groups.find(group => group.result === result && group.assured === assured && group.total === resolved.total);
+    if (existing) existing.count += count;
+    else groups.push({ result, assured, total: resolved.total, count });
+  }
+  const order: Result[] = ['criticalSuccess', 'success', 'failure', 'criticalFailure'];
+  return groups.sort((a, b) => order.indexOf(a.result) - order.indexOf(b.result));
 }

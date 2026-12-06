@@ -1,4 +1,4 @@
-import { countsForDays, getTodayDateString, resolveCheck, resultLabels, taskDC, totalEarnings } from './earnIncome';
+import { checkResultGroups, countsForDays, getTodayDateString, resolveCheck, resultLabels, taskDC, totalEarnings } from './earnIncome';
 import type { DiscordSummaryInput, IncomeCheck, Result } from './earnIncome';
 import { safeSheetCell } from './sheetLayout';
 
@@ -12,7 +12,11 @@ export function formatSheetRow(input: DiscordSummaryInput, checks?: IncomeCheck[
     displayed.criticalFailure = 0;
   }
   const outcomes = (Object.keys(displayed) as Result[]).filter(key => displayed[key] > 0);
-  const status = outcomes.length === 1 ? resultLabels[outcomes[0]] : outcomes.map(key => `${displayed[key]} x ${resultLabels[key]}`).join('; ');
+  let status = outcomes.length === 1 ? resultLabels[outcomes[0]] : outcomes.map(key => `${displayed[key]} x ${resultLabels[key]}`).join('; ');
+  if (checks?.length) {
+    const groups = checkResultGroups(input, checks);
+    status = groups.map(group => `${groups.length > 1 ? `${group.count} x ` : ''}${resultLabels[group.result]} (${group.assured ? 'Assurance' : 'Roll'} ${group.total})`).join('; ');
+  }
   const assured = checks?.length ? checks.every(c => c.method === 'assurance') ? 'TRUE' : checks.some(c => c.method === 'assurance') ? 'Mixed' : 'FALSE' : '';
   const total = checks?.length === 1 ? resolveCheck(checks[0], input.taskLevel, input.dcAdjustment).total : '';
   const [year, month, day] = input.endDate.split('-').map(Number);
