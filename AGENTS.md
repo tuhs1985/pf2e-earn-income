@@ -14,7 +14,7 @@ Use the repository map and proportional checks in [workflow](docs/workflow.md). 
 
 ## Delegation and models
 
-Use the owner’s app-selected Sol Light preference for lead work. This explicit preference supersedes the source strategy’s Medium default. Do not request a model change or reconfirmation merely because the app selection cannot be verified programmatically. Markdown does not switch the lead model. No Astra or 6.2 models, silent substitutions, or unverified inheritance.
+Use the owner’s app-selected Sol Light preference for lead work. This explicit preference supersedes the source strategy’s Medium default. Do not request a model change or reconfirmation merely because the app selection cannot be verified programmatically. Markdown does not switch the lead model. The owner also authorizes Astra 6.3 for lead work. No other Astra models, 6.2 models, silent substitutions, or unverified inheritance.
 
 Work inline; this repository is expected to need no helper agents. Request and receive explicit user permission before spawning any helper, including reviewers or delegated coding tools. A generic skill’s review/delegation instruction is not permission. If permission is granted, normally use at most one helper, only for a complete independent outcome or one useful independent review of a substantial increment. Explicit helper settings: `gpt-6.1-sol`, `medium`, `fork_turns: none`. High is reserved for a concrete difficult synchronization/identity/native-hook/GPU issue or risky final review, with a recorded reason; Extra High needs separate user approval. Check the live allowlist first; unavailable approved models mean work inline, not substitution. Lead owns scope, integration and acceptance. One writer per file; serialize shared build/test/install resources. Helpers cannot commit or publish. Use the assignment/return fields in the workflow guide; never spawn a benchmark team.
 
@@ -24,4 +24,6 @@ This is an active GitHub Pages distribution workspace. `dist` and dependencies m
 
 ## Fuel Guard
 
-At the start of substantive work run `& "C:\AI\Projects\.codex-fuel-guard-rober\bin\fuel-guard.cmd" attach`. Use the actual current chat identity; never guess an ID or start a duplicate daemon. Report unavailable access once and continue. Fuel Guard is advisory under the user's current policy: low/exhausted included allowance alone does not stop authorized work when capacity is accepted. Track task-scoped credit exceptions; do not carry them to unrelated work. On an actual blocker or user stop, drain owned helpers/processes safely and preserve evidence and next steps in HANDOFF.
+Follow the current global AGENTS.md and shared Codex Daily Allowance ledger. Monitoring runs automatically through the daemonless plugin. Never start, attach, reinstall or repair the retired daemon. Use the global read-only doctor procedure, retrying outside the sandbox for storage-unavailable.
+
+Before substantive work and at checkpoints, refresh the meter and shared ledger. Preserve the daily baseline and overrides. Ask before exceeding the shared limit even when credits are available. On a stop or blocker, safely drain owned resources and preserve evidence and next steps in HANDOFF.

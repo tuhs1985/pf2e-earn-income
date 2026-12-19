@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { buildDiscordSummary, updatePeriod, checkCounts, newCheck, assuranceTotal, withCheckDefaults } from "./utils/earnIncome";
 import type { PeriodField, PeriodState } from "./utils/earnIncome";
 import type { DiscordSummaryInput } from "./utils/earnIncome";
@@ -109,18 +109,23 @@ export default function App() {
   const [error, setError] = useState("");
   const [showInstructions, setShowInstructions] = useState(false);
 
-  const changePeriod = (field: PeriodField, value: string) => {
-    setPeriod(previous => updatePeriod(previous, field, value));
+  const generation = useRef(0);
+  const clearResult = () => {
+    generation.current++;
     setOutput("");
+    setSheetRow("");
     setError("");
     setCopied(false);
   };
 
+  const changePeriod = (field: PeriodField, value: string) => {
+    setPeriod(previous => updatePeriod(previous, field, value));
+    clearResult();
+  };
+
   const clearPeriod = () => {
     setPeriod({ startDate: "", days: "", endDate: "", edited: [], error: "" });
-    setOutput("");
-    setError("");
-    setCopied(false);
+    clearResult();
   };
 
   // PWA standalone detection
@@ -150,10 +155,10 @@ export default function App() {
 
   // Generate summary
   const handleGenerate = () => {
-    setError(""); // Clear previous errors
+    clearResult();
+    const current = generation.current;
     if (period.error || !startDate || !days || !endDate) {
       setError(period.error || "Enter any two of Start Date, Days, and End Date to complete the downtime period.");
-      setOutput("");
       return;
     }
     try {
@@ -167,12 +172,16 @@ export default function App() {
       setSheetRow(formatSheetRow(safeInput, entryMode === "checks" ? effectiveChecks : undefined));
       setOutput(summary);
       navigator.clipboard?.writeText(summary).then(() => {
+        if (generation.current !== current) return;
         setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      }).catch(() => setCopied(false));
+        setTimeout(() => {
+          if (generation.current === current) setCopied(false);
+        }, 2000);
+      }).catch(() => {
+        if (generation.current === current) setCopied(false);
+      });
     } catch (err: unknown) {
       setError(err instanceof Error && err.message ? err.message : "An error occurred while generating the summary.");
-      setOutput("");
     }
   };
 
@@ -230,7 +239,7 @@ export default function App() {
               </details>
               <details>
                 <summary>Sheet columns &amp; templates</summary>
-                <p>Edit columns to show, hide, rename, reorder, add blank cells, or negate numeric values. Optional columns start hidden.</p>
+                <p>Edit columns to show, hide, rename, reorder, add blank cells, or make numeric values negative. Optional columns start hidden.</p>
                 <p>Save a character first to keep up to ten templates. New starts from the current layout; enter a name and use Save. Switching templates warns about unsaved edits. Default cannot be deleted.</p>
                 <p>Export layout and Import layout transfer one layout. Import changes the preview until Save is used. Character backups include all templates and the active selection.</p>
               </details>
@@ -248,11 +257,11 @@ export default function App() {
             <input
               type="text"
               value={character}
-              onChange={e => setCharacter(e.target.value)}
+              onChange={e => { setCharacter(e.target.value); clearResult(); }}
               placeholder="Bob the Barbarian"
             />
           </label>
-          <label>Level<input type="number" min={1} max={20} step={1} value={characterLevel} placeholder="1–20" onChange={e => { setCharacterLevel(e.target.value); setOutput(""); setError(""); setCopied(false); }} /></label>
+          <label>Level<input type="number" min={1} max={20} step={1} value={characterLevel} placeholder="1–20" onChange={e => { setCharacterLevel(e.target.value); clearResult(); }} /></label>
           </div>
 
           <CharacterSaves level={characterLevel} name={character} skills={skills} selectedSkill={selectedSkill} sheetSettings={sheetSettings} onSave={profile => {
@@ -264,11 +273,11 @@ export default function App() {
             setCharacterLevel(profile.level === undefined ? "" : String(profile.level));
             setSkills(profile.skills.map(saved => ({ ...saved, modifier: String(saved.modifier) })));
             setSelectedSkill(profile.selectedSkill);
-            setOutput(""); setError(""); setCopied(false);
+            clearResult();
           }} />
           <CharacterSkills skills={skills} selected={selectedSkill} onChange={(next, selected) => {
             setSkills(next); setSelectedSkill(selected);
-            setOutput(""); setError(""); setCopied(false);
+            clearResult();
           }} />
           </fieldset>
 
@@ -331,7 +340,7 @@ export default function App() {
             Description
             <textarea
               value={description}
-              onChange={e => setDescription(e.target.value)}
+              onChange={e => { setDescription(e.target.value); clearResult(); }}
               placeholder="Tell big heaping Barbarian Stories I did"
             />
           </label>
@@ -346,7 +355,7 @@ export default function App() {
                 max={20}
                 value={taskLevel}
                 onChange={e => {
-                  setOutput(""); setError(""); setCopied(false);
+                  clearResult();
                   const value = e.target.value;
                   if (value === "") setTaskLevel("");
                   else {
@@ -358,7 +367,7 @@ export default function App() {
                 placeholder="0"
               />
             </label>
-          <label>Difficulty<select value={difficulty} onChange={e => { setDifficulty(Number(e.target.value)); setOutput(""); setError(""); setCopied(false); }}>
+          <label>Difficulty<select value={difficulty} onChange={e => { setDifficulty(Number(e.target.value)); clearResult(); }}>
                 <option value={-10}>Incredibly easy (-10)</option>
                 <option value={-5}>Very easy (-5)</option>
                 <option value={-2}>Easy (-2)</option>
@@ -367,7 +376,7 @@ export default function App() {
                 <option value={5}>Very hard (+5)</option>
                 <option value={10}>Incredibly hard (+10)</option>
               </select></label>
-              <label>Manual Adj.<input type="number" step={1} placeholder="0" value={manualDCAdjustment} onChange={e => { setManualDCAdjustment(e.target.value); setOutput(""); setError(""); setCopied(false); }} /></label>
+              <label>Manual Adj.<input type="number" step={1} placeholder="0" value={manualDCAdjustment} onChange={e => { setManualDCAdjustment(e.target.value); clearResult(); }} /></label>
             </div>
 
           </fieldset>
@@ -379,13 +388,13 @@ export default function App() {
           <fieldset className="form-section">
           <legend>Results &amp; Rolls</legend>
           <div className="entry-mode" role="group" aria-label="Result entry mode">
-            <button type="button" aria-pressed={entryMode === "checks"} onClick={() => { setEntryMode("checks"); setOutput(""); setError(""); }}>Check List</button>
-            <button type="button" aria-pressed={entryMode === "manual"} onClick={() => { setEntryMode("manual"); setOutput(""); setError(""); }}>Manual Counts</button>
+            <button type="button" aria-pressed={entryMode === "checks"} onClick={() => { setEntryMode("checks"); clearResult(); }}>Check List</button>
+            <button type="button" aria-pressed={entryMode === "manual"} onClick={() => { setEntryMode("manual"); clearResult(); }}>Manual Counts</button>
           </div>
           {entryMode === "checks" ? <CheckList
             checks={checks} defaultAssurance={defaultAssurance} dcAdjustment={dcAdjustment} defaultModifier={activeSkill.modifier} days={Number(days)} level={Number(taskLevel)} proficiency={proficiency}
             experienced={hasExperiencedProfessional}
-            onChange={value => { setChecks(value); setOutput(""); setError(""); setCopied(false); }}
+            onChange={value => { setChecks(value); clearResult(); }}
           /> : <>
           {/* Critical Successes and Successes, same line */}
           <div className="result-mode-row">
@@ -395,9 +404,7 @@ export default function App() {
               checked={applyOneResultToAllDays}
               onChange={e => {
                 setApplyOneResultToAllDays(e.target.checked);
-                setOutput("");
-                setError("");
-                setCopied(false);
+                clearResult();
               }}
             />
             Apply one result to all downtime days
@@ -417,7 +424,7 @@ export default function App() {
                 type="number"
                 min={0}
                 value={criticalSuccess}
-                onChange={e => setCriticalSuccess(e.target.value)}
+                onChange={e => { setCriticalSuccess(e.target.value); clearResult(); }}
                 placeholder="0"
               />
             </label>
@@ -427,7 +434,7 @@ export default function App() {
                 type="number"
                 min={0}
                 value={success}
-                onChange={e => setSuccess(e.target.value)}
+                onChange={e => { setSuccess(e.target.value); clearResult(); }}
                 placeholder="0"
               />
             </label>
@@ -441,7 +448,7 @@ export default function App() {
                 type="number"
                 min={0}
                 value={failure}
-                onChange={e => setFailure(e.target.value)}
+                onChange={e => { setFailure(e.target.value); clearResult(); }}
                 placeholder="0"
               />
             </label>
@@ -451,7 +458,7 @@ export default function App() {
                 type="number"
                 min={0}
                 value={criticalFailure}
-                onChange={e => setCriticalFailure(e.target.value)}
+                onChange={e => { setCriticalFailure(e.target.value); clearResult(); }}
                 placeholder="0"
               />
             </label>
@@ -465,7 +472,7 @@ export default function App() {
             <input
               type="text"
               value={rollsLink}
-              onChange={e => setRollsLink(e.target.value)}
+              onChange={e => { setRollsLink(e.target.value); clearResult(); }}
               autoComplete="off"
             />
           </label>

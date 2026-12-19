@@ -112,7 +112,9 @@ Default columns are Activity, Date, Character, Description, Status, Task Level, 
 
 #### Columns and templates
 
-**Edit columns** to show/hide, rename, reorder, add blank cells, or negate numeric values. Save a character to store up to ten named templates, including Default. **New** begins with the current arrangement; the same **Save** button saves the new name. Character backups include templates and the active selection. Default cannot be deleted. Switching templates warns before discarding unsaved edits. Older single-layout saves load as Default; older character-only saves use the default columns. Layout export/import transfers one layout; imported edits stay in the working preview until saved. Text is protected from spreadsheet formula interpretation.
+After importing a replacement for the current character, use **Load** to reopen it. If stored templates have changed, the app blocks stale template edits until you reload the character.
+
+**Edit columns** to show/hide, rename, reorder, add blank cells, or make numeric values negative. **Negative** keeps negative numbers negative and leaves zeros and blanks unchanged. Save a character to store up to ten named templates, including Default. **New** begins with the current arrangement; the same **Save** button saves the new name. Character backups include templates and the active selection. Default cannot be deleted. Switching templates warns before discarding unsaved edits. Older single-layout saves load as Default; older character-only saves use the default columns. Layout export/import transfers one layout; imported edits stay in the working preview until saved. Text is protected from spreadsheet formula interpretation.
 
 ## Responsive workspace
 
@@ -137,10 +139,13 @@ Open the local address printed by Vite.
 
     npm run lint
     npm test
+    npm run test:browser
     npx tsc -p tsconfig.app.json --noEmit --incremental false
     npx tsc -p tsconfig.node.json --noEmit --incremental false
 
 Tests cover sheet formatting, formula protection, layout and template validation, character backups, adjusted DCs, payout modes, day allocations, natural-die adjustments, Assurance, invalid input, and date calculations across time zones, daylight-saving transitions, leap days, and year boundaries.
+
+The browser suite uses Playwright Core with installed Microsoft Edge. Set `BROWSER_CHANNEL=chrome` for installed Chrome. It starts a local Vite server, uses disposable profiles and a simulated clipboard, and checks imports, result edits, Enter in sheet fields, negative values and responsive widths.
 
 ### Build and preview
 

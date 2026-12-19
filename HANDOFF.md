@@ -1,3 +1,17 @@
+# Current checkpoint - 2026-12-19
+
+Output fixes and browser regressions complete on main based on f245e25. See [tasks](openspec/changes/protect-output-state/tasks.md) and [verification](docs/verification/2026-12-19-output-integrity.md). Stale template writes require reloading the imported character. Playwright Core uses installed Edge by default. Owner authorized commit, push and deployment for this release.
+
+## Earlier checkpoint
+
+# Current checkpoint - 2026-12-13
+
+The Assurance and roll labels were committed and pushed to main as f245e25 and published on December 6. All three OpenSpec changes report complete. No application work is pending.
+
+The global daemonless plugin supersedes the former attach instructions. Follow the shared ledger procedure in the global instructions. The local guidance refresh is uncommitted.
+
+## Earlier checkpoint
+
 # Current checkpoint - 2026-12-06
 
 Check outcomes now include (Assurance N) or (Roll N) in Summary and Sheet Status; days with distinct method/total/outcome are shown separately. See [change](openspec/changes/label-assurance-results/tasks.md) and [verification](docs/verification/2026-12-06-assurance-output.md). Work is uncommitted on main based on ee0727b. Owner review is next; no publishing authorization. Sol Light preference and permission-before-helper policy remain.

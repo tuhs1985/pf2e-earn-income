@@ -10,6 +10,7 @@
 | src/SheetOutput.tsx, src/utils/sheet*.ts | Sheet UI, templates, column layout and safe TSV |
 | src/App.css, src/SheetOutput.css, src/PopoverHelp* | Mobile layout and help |
 | tests/*.test.mjs, tests/loadUtility.mjs | Node tests and TypeScript utility loader |
+| tests/browser/*.test.mjs | Isolated Playwright browser regressions via npm run test:browser |
 | public, index.html, vite.config.ts | Domain/PWA/static assets and production build |
 | package.json | Existing check, preview and gh-pages deployment commands |
 | openspec, AGENTS.md, docs, HANDOFF.md | Developer process only; never public assets |

@@ -80,6 +80,9 @@ test('optional numeric DC Adjustment defaults hidden and supports negative forma
  assert.equal(formatSheetRow({...input,dcAdjustment:-3,dcAdjustmentLabel:'Easy'}).split('\t')[16],'-3');
  const numeric=layout.map(c=>({...c,enabled:c.id===16,...(c.id===16?{negative:true}:{})}));
  assert.equal(l.formatLayoutRow(formatSheetRow({...input,dcAdjustment:3}),numeric),'-3');
+ for (const [value, expected] of [['-3','-3'], ['0','0'], ['','']]) {
+   assert.equal(l.formatLayoutRow('\t'.repeat(16) + value,numeric),expected);
+ }
 });
 
 test('modifier expressions resolve safely and preserve natural die rules',()=>{

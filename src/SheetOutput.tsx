@@ -26,6 +26,11 @@ export default function SheetOutput({ summary, row, character, owner, settings, 
     const profiles = text ? parseProfiles(text) : [];
     const index = profiles.findIndex(p => profileKey(p.name) === owner);
     if (index < 0) throw new Error('Save this character first, then save the sheet template.');
+    // Import can replace the saved profile while this editor still has its old draft.
+    const stored = loadSheetSettings(profiles[index]);
+    if (JSON.stringify(stored.templates) !== JSON.stringify(templates)) {
+      throw new Error('Saved templates changed. Load this character again before editing templates.');
+    }
     profiles[index] = { ...profiles[index], sheetLayout: next.layout, sheetTemplates: next.templates, activeSheetTemplate: next.active };
     localStorage.setItem(storageKey, serializeProfiles(profiles));
   };
@@ -99,7 +104,7 @@ export default function SheetOutput({ summary, row, character, owner, settings, 
         <button type="button" disabled={active === 'Default' || creating} onClick={remove}>Delete</button>
       </div>
       {creating && <div className="sheet-template-new">
-        <label>New template name<input maxLength={50} value={newName} onChange={e => setNewName(e.target.value)} placeholder="e.g. Campaign log" /></label>
+        <label>New template name<input form="" maxLength={50} value={newName} onChange={e => setNewName(e.target.value)} placeholder="e.g. Campaign log" /></label>
         <button type="button" onClick={() => { setCreating(false); setNewName(''); }}>Cancel</button>
       </div>}
       <div className="sheet-layout-actions">
@@ -117,7 +122,7 @@ export default function SheetOutput({ summary, row, character, owner, settings, 
             <label className="sheet-layout-toggle"><input type="checkbox" aria-label={`Show ${column.label || 'blank column'}`} checked={column.enabled} disabled={column.enabled && layout.filter(c => c.enabled).length === 1} onChange={e => update(column.id, { enabled: e.target.checked })} />Show</label>
             {isNumericSheetColumn(column.id) && <label className="sheet-layout-toggle"><input type="checkbox" aria-label={`Negative ${column.label}`} checked={!!column.negative} onChange={e => update(column.id, { negative: e.target.checked })} />Negative</label>}
           </div>
-          {typeof column.id === 'string' ? <span className="sheet-layout-blank">Blank column (empty cell)</span> : <label className="sheet-layout-name">Header<input aria-label={`Header ${column.id}`} maxLength={60} value={column.label} onChange={e => update(column.id, { label: e.target.value })} /></label>}
+          {typeof column.id === 'string' ? <span className="sheet-layout-blank">Blank column (empty cell)</span> : <label className="sheet-layout-name">Header<input form="" aria-label={`Header ${column.id}`} maxLength={60} value={column.label} onChange={e => update(column.id, { label: e.target.value })} /></label>}
           <div className="sheet-layout-move">
             <button type="button" disabled={index === 0} aria-label={`Move ${column.label || 'blank column'} up`} onClick={() => move(index, -1)}>↑</button>
             <button type="button" disabled={index === layout.length - 1} aria-label={`Move ${column.label || 'blank column'} down`} onClick={() => move(index, 1)}>↓</button>

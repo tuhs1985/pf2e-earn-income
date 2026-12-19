@@ -50,7 +50,7 @@ export function formatLayoutRow(row: string, columns: SheetLayout): string {
     const value = typeof c.id === 'number' ? cells[c.id] ?? '' : '';
     if (!c.negative || !isNumericSheetColumn(c.id) || value === '') return value;
     const number = Number(value);
-    return Number.isFinite(number) ? String(-number) : value;
+    return Number.isFinite(number) ? String(-Math.abs(number)) : value;
   }).join('\t');
 }
 export function formatLayoutWithHeaders(row: string, columns: SheetLayout): string {
