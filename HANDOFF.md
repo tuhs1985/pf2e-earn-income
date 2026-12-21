@@ -1,5 +1,7 @@
 # Current checkpoint - 2026-12-20
 
+Checked Earn Income against the [shared UI guide](docs/TUHSRPG-UI.md) and linked it from AGENTS.md. See the [source review](docs/verification/2026-12-20-ui-schema.md).
+
 The maintainability pass shipped and merged into main at 2e20489. See the [archived plan](openspec/changes/archive/2026-12-20-improve-maintainability/tasks.md) and [verification](docs/verification/2026-12-19-maintainability.md). All five completed changes are [archived](openspec/changes/archive). The [active specifications](openspec/specs) cover Assurance output, output integrity and the responsive workspace. No implementation tasks remain open.
 
 ## Earlier checkpoint - 2026-12-19

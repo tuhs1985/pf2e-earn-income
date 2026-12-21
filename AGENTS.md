@@ -1,5 +1,7 @@
 # Repository working instructions
 
+For UI work, consult the [shared TUHSRPG UI guide](docs/TUHSRPG-UI.md) alongside the applicable OpenSpec requirements.
+
 ## Start and preserve
 
 Read [workflow](docs/workflow.md), [handoff](HANDOFF.md), and actual Git status before substantive work. Confirm checkout, branch, HEAD, dirty baseline and current OpenSpec change. Preserve independently owned changes and generated distribution data. Never stage, commit, push, merge, publish, archive, or delete historical work without authorization for that action.
