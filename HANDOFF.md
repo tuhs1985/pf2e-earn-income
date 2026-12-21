@@ -1,6 +1,6 @@
 # Current checkpoint - 2026-12-20
 
-Owner authorized the first [tracked release](CHANGELOG.md) and offline HTML for v2.0.0. See [verification](docs/verification/2026-12-20-standalone.md) and the [release procedure](docs/workflow.md#versioned-releases).
+The first [tracked release](CHANGELOG.md), v2.0.0, was published at d17fd7b and its downloaded HTML passed the offline Edge check. The release workflow now uses checkout and setup-node v6. Verify the hosted run on the next authorized release tag. See [verification](docs/verification/2026-12-20-standalone.md) and the [release procedure](docs/workflow.md#versioned-releases).
 
 Checked Earn Income against the [shared UI guide](docs/TUHSRPG-UI.md) and linked it from AGENTS.md. See the [source review](docs/verification/2026-12-20-ui-schema.md).
 
