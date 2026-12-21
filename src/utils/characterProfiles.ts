@@ -1,13 +1,12 @@
 import { parseSkillModifier } from './earnIncome';
 import type { Proficiency } from './earnIncome';
 import { validateSheetLayout, type SheetLayout } from './sheetLayout';
-import { loadSheetSettings, type SheetTemplate } from './sheetTemplates';
+import { loadSheetSettings, type SheetSettings, type SheetTemplate } from './sheetTemplates';
 
 export type CharacterSkill = { name: string; modifier: number | string; proficiency: Proficiency; experienced: boolean };
 export type CharacterProfile = { name: string; level?: number; skills: CharacterSkill[]; selectedSkill: number;
   sheetLayout?: SheetLayout; sheetTemplates?: SheetTemplate[]; activeSheetTemplate?: string };
 export type SkillDraft = Omit<CharacterSkill, 'modifier'> & { modifier: string };
-export const storageKey = 'pf2e-earn-income.characters.v1';
 export const profileKey = (name: string) => name.trim().toLowerCase();
 const maxBytes = 1024 * 1024;
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -51,6 +50,15 @@ export function validateProfile(value: unknown): CharacterProfile {
 
 export function profileFromDraft(name: string, skills: SkillDraft[], selectedSkill: number, level = ''): CharacterProfile {
   return validateProfile({ name, selectedSkill, ...(level.trim() ? { level: Number(level) } : {}), skills: skills.map(skill => ({ ...skill, modifier: /^[-+]?\d+$/.test(skill.modifier.trim()) ? Number(skill.modifier) : skill.modifier })) });
+}
+
+export function withSheetSettings(profile: CharacterProfile, settings: SheetSettings): CharacterProfile {
+  return {
+    ...profile,
+    sheetLayout: settings.layout,
+    sheetTemplates: settings.templates,
+    activeSheetTemplate: settings.active,
+  };
 }
 
 export function parseProfiles(text: string): CharacterProfile[] {

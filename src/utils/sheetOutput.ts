@@ -1,6 +1,7 @@
 import { checkResultGroups, countsForDays, getTodayDateString, resolveCheck, resultLabels, taskDC, totalEarnings } from './earnIncome';
 import type { DiscordSummaryInput, IncomeCheck, Result } from './earnIncome';
 import { safeSheetCell } from './sheetLayout';
+import { columnsById, type SheetValues } from './sheetColumns';
 
 // One generated downtime period is one row. No combined roll-total cell.
 export function formatSheetRow(input: DiscordSummaryInput, checks?: IncomeCheck[]): string {
@@ -23,9 +24,24 @@ export function formatSheetRow(input: DiscordSummaryInput, checks?: IncomeCheck[
   const start = new Date(0);
   start.setHours(12, 0, 0, 0);
   start.setFullYear(year, month - 1, day - input.days + 1);
-  return [
-    'Earn Income', input.endDate, input.character, input.description, status, input.taskLevel,
-    taskDC(input.taskLevel, input.dcAdjustment), assured, total, input.rollsLink,
-    income, input.skill, input.proficiency, input.days, getTodayDateString(start), input.dcAdjustmentLabel ?? (input.dcAdjustment || ''), input.dcAdjustment ?? 0,
-  ].map(safeSheetCell).join('\t');
+  const values: SheetValues = {
+    activity: 'Earn Income',
+    endDate: input.endDate,
+    character: input.character,
+    description: input.description,
+    status,
+    taskLevel: input.taskLevel,
+    dcMod: input.dcAdjustmentLabel ?? (input.dcAdjustment || ''),
+    dc: taskDC(input.taskLevel, input.dcAdjustment),
+    assured,
+    rollTotal: total,
+    rollsLink: input.rollsLink,
+    income,
+    skill: input.skill,
+    proficiency: input.proficiency,
+    days: input.days,
+    startDate: getTodayDateString(start),
+    dcAdjustment: input.dcAdjustment ?? 0,
+  };
+  return columnsById.map(({ key }) => safeSheetCell(values[key])).join('\t');
 }

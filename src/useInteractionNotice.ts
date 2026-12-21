@@ -10,6 +10,7 @@ export default function useInteractionNotice() {
   }, []);
   useEffect(() => {
     if (!notice) return;
+    // Defer collapse until the interaction finishes. A replacement notice cancels this timer.
     const dismiss = () => {
       if (timer.current !== null) return;
       timer.current = setTimeout(() => { timer.current = null; update(''); }, 0);

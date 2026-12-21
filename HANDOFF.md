@@ -1,4 +1,10 @@
-# Current checkpoint - 2026-12-19
+# Current checkpoint - 2026-12-20
+
+The [maintainability pass](openspec/changes/improve-maintainability/tasks.md) is implemented locally on `refactor/maintainability-pass` from 209fa2a. See [verification](docs/verification/2026-12-19-maintainability.md) for the 42 unit tests, 12 browser cases, production preview and comparisons with the original app. The existing distribution is untouched.
+
+Owner testing passed. Push and publication authorized from the maintainability branch. Merge and archival remain separate.
+
+## Earlier checkpoint - 2026-12-19
 
 Output fixes and browser regressions complete on main based on f245e25. See [tasks](openspec/changes/protect-output-state/tasks.md) and [verification](docs/verification/2026-12-19-output-integrity.md). Stale template writes require reloading the imported character. Playwright Core uses installed Edge by default. Owner authorized commit, push and deployment for this release.
 

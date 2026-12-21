@@ -1,46 +1,6 @@
 import assert from 'node:assert/strict';
-import { after, before, test } from 'node:test';
-import { chromium } from 'playwright-core';
-import { createServer } from 'vite';
-
-let server, browser;
-before(async () => {
-  server = await createServer({ server: { host: '127.0.0.1', port: 0, open: false } });
-  await server.listen();
-  browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge' });
-});
-after(async () => {
-  await browser?.close();
-  await server?.close();
-});
-
-const button = (scope, name) => scope.getByRole('button', { name, exact: true }).click();
-async function setup(t, width = 860) {
-  const page = await browser.newPage({ viewport: { width, height: 800 } });
-  t.after(() => page.close());
-  page.setDefaultTimeout(4000);
-  await page.addInitScript(() => {
-    window.copies = [];
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: async text => { window.copies.push(text); } }
-    });
-  });
-  await page.goto(server.resolvedUrls.local[0]);
-  await page.getByPlaceholder('Bob the Barbarian').fill('Example');
-  await page.getByLabel('Skill name').fill('Lore');
-  await page.getByLabel('Skill modifier', { exact: true }).fill('9');
-  await button(page, 'Save');
-  await page.locator('input[type=date]').first().fill('2026-12-01');
-  await page.getByPlaceholder('7', { exact: true }).fill('1');
-  await page.getByLabel('d20 face').fill('10');
-  return page;
-}
-
-async function sheet(page) {
-  await button(page, 'Generate Summary');
-  await button(page, 'Sheet row');
-  return page.locator('.output-section');
-}
+import { test } from 'node:test';
+import { button, setup, sheet } from './fixtures.mjs';
 
 test('switching a stale template cannot undo an import, and Load recovers', async t => {
   const page = await setup(t);
@@ -124,6 +84,41 @@ test('Negative retains an already negative adjustment in preview and copy', asyn
   for (const width of [375, 320, 829, 830, 860, 1280, 375]) {
     await page.setViewportSize({ width, height: 800 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, String(width));
+    const clipped = await page.locator('.output-section button').evaluateAll(buttons =>
+      buttons.filter(button => button.scrollWidth > button.clientWidth + 1 || button.scrollHeight > button.clientHeight + 1)
+        .map(button => button.getAttribute('aria-label') || button.textContent)
+    );
+    assert.deepEqual(clipped, [], `Clipped editor controls at ${width}px`);
     assert.equal(await page.locator('.sheet-preview-value').last().innerText(), '-3');
   }
+});
+
+test('copied TSV and preview agree for default and customized column order', async t => {
+  const page = await setup(t, 375);
+  await page.getByLabel('Description').fill('=Job');
+  await page.getByLabel('Difficulty').selectOption('2');
+  const output = await sheet(page);
+  const labels = output.locator('.sheet-preview-label');
+  const cells = output.locator('.sheet-preview-value');
+  const lastCopy = () => page.evaluate(() => window.copies.at(-1));
+  const headers = 'Activity\tDate\tCharacter\tDescription\tStatus\tTask Level\tDC Mod\tDC\tAssured?\tRoll Result';
+  const row = "Earn Income\t2026-12-01\tExample\t'=Job\tSuccess (Roll 19)\t0\tHard\t16\tFALSE\t19";
+  assert.equal((await labels.allTextContents()).join('\t'), headers);
+  assert.equal((await cells.allTextContents()).join('\t'), row);
+  await button(output, 'Copy with headers');
+  assert.equal(await lastCopy(), headers + '\n' + row);
+
+  await button(output, 'Edit columns');
+  await page.getByLabel('Header 0', { exact: true }).fill('Job');
+  await button(output, 'Move Date up');
+  await page.getByLabel('Show Income (gp)').check();
+  await page.getByLabel('Negative Income (gp)').check();
+  await button(output, 'Add blank column');
+  const customHeaders = 'Date\tJob\tCharacter\tDescription\tStatus\tTask Level\tDC Mod\tDC\tAssured?\tRoll Result\tIncome (gp)\t';
+  const customRow = "2026-12-01\tEarn Income\tExample\t'=Job\tSuccess (Roll 19)\t0\tHard\t16\tFALSE\t19\t-0.05\t";
+  assert.equal((await cells.allTextContents()).join('\t'), customRow);
+  await button(output, 'Copy sheet row');
+  assert.equal(await lastCopy(), customRow);
+  await button(output, 'Copy with headers');
+  assert.equal(await lastCopy(), customHeaders + '\n' + customRow);
 });

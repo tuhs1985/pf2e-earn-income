@@ -1,7 +1,11 @@
 import { useRef, useState } from 'react';
-import { defaultSheetLayout, formatLayoutRow, formatLayoutWithHeaders, isNumericSheetColumn, parseSheetLayout, serializeSheetLayout, validateSheetLayout, type SheetColumn } from './utils/sheetLayout';
+import {
+  defaultSheetLayout, formatLayoutRow, formatLayoutWithHeaders, isNumericSheetColumn, maxBlankColumns,
+  parseSheetLayout, serializeSheetLayout, validateSheetLayout, type SheetColumn,
+} from './utils/sheetLayout';
 import { loadSheetSettings, savedSheetSettings, sheetSettingsDirty, type SheetSettings } from './utils/sheetTemplates';
-import { parseProfiles, profileKey, serializeProfiles, storageKey } from './utils/characterProfiles';
+import { profileKey } from './utils/characterProfiles';
+import { persistSheetSettings } from './utils/characterStorage';
 import useInteractionNotice from './useInteractionNotice';
 import './SheetOutput.css';
 
@@ -20,20 +24,7 @@ export default function SheetOutput({ summary, row, character, owner, settings, 
     try { action(); } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not update the layout.'); }
   };
   const changeLayout = (next: typeof layout) => { setNotice(''); onChange({ ...settings, layout: next }); };
-  const persist = (next: SheetSettings) => {
-    if (!owner || owner !== profileKey(character)) throw new Error('Load or save this character first, then save the sheet template.');
-    const text = localStorage.getItem(storageKey);
-    const profiles = text ? parseProfiles(text) : [];
-    const index = profiles.findIndex(p => profileKey(p.name) === owner);
-    if (index < 0) throw new Error('Save this character first, then save the sheet template.');
-    // Import can replace the saved profile while this editor still has its old draft.
-    const stored = loadSheetSettings(profiles[index]);
-    if (JSON.stringify(stored.templates) !== JSON.stringify(templates)) {
-      throw new Error('Saved templates changed. Load this character again before editing templates.');
-    }
-    profiles[index] = { ...profiles[index], sheetLayout: next.layout, sheetTemplates: next.templates, activeSheetTemplate: next.active };
-    localStorage.setItem(storageKey, serializeProfiles(profiles));
-  };
+  const persist = (next: SheetSettings) => persistSheetSettings({ owner, character, templates, next });
   const save = () => attempt(() => {
     const next = savedSheetSettings(settings, creating ? newName : undefined);
     persist(next); onChange(next); setCreating(false); setNewName('');
@@ -60,7 +51,7 @@ export default function SheetOutput({ summary, row, character, owner, settings, 
   };
   const addBlank = () => {
     const ids = layout.filter(c => typeof c.id === 'string');
-    if (ids.length >= 20) { setNotice('A layout can have up to 20 blank columns.'); return; }
+    if (ids.length >= maxBlankColumns) { setNotice(`A layout can have up to ${maxBlankColumns} blank columns.`); return; }
     const id = Math.max(0, ...ids.map(c => Number(String(c.id).slice(6)))) + 1;
     changeLayout([...layout, { id: `blank-${id}`, label: '', enabled: true }]);
   };

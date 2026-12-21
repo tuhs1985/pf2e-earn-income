@@ -145,7 +145,7 @@ Open the local address printed by Vite.
 
 Tests cover sheet formatting, formula protection, layout and template validation, character backups, adjusted DCs, payout modes, day allocations, natural-die adjustments, Assurance, invalid input, and date calculations across time zones, daylight-saving transitions, leap days, and year boundaries.
 
-The browser suite uses Playwright Core with installed Microsoft Edge. Set `BROWSER_CHANNEL=chrome` for installed Chrome. It starts a local Vite server, uses disposable profiles and a simulated clipboard, and checks imports, result edits, Enter in sheet fields, negative values and responsive widths.
+The browser suite uses Playwright Core with installed Microsoft Edge. Set `BROWSER_CHANNEL=chrome` for installed Chrome. Tests run serially against local Vite servers with disposable profiles, an Eastern time zone and a simulated clipboard. They cover character overwrites and backup transfers, calendar dates across daylight saving, keyboard access to instructions, adjusted DCs, manual counts, stale output, sheet edits and responsive pane scrolling.
 
 ### Build and preview
 

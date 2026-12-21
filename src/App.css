@@ -1,6 +1,7 @@
 body {
+  --control-text: #eee;
   background: #222;
-  color: #eee;
+  color: var(--control-text);
   font-family: sans-serif;
   margin: 0;
   box-sizing: border-box;
@@ -8,6 +9,16 @@ body {
 }
 
 .app-container {
+  --panel-background: #262626;
+  --field-background: #181818;
+  --action-background: #333;
+  --muted-border: 1px solid #555;
+  --field-border: 1px solid #444;
+  --section-padding: .6rem;
+  --action-height: 26px;
+  --action-gap: 4px;
+  --field-row-gap: 4px;
+
   min-height: 100vh;
   padding: 0;
   margin: 0;
@@ -86,11 +97,11 @@ h1 {
 }
 
 .instructions-content {
-  margin-top: 0.5em;
+  margin-top: 1em;
 }
 
 .form-card {
-  background: #262626;
+  background: var(--panel-background);
   padding: 1.25rem;
   border-radius: 1rem;
   box-shadow: 0 1px 8px rgba(0,0,0,0.15);
@@ -102,7 +113,7 @@ h1 {
 
 .form-card label {
   display: block;
-  margin-bottom: 0.35rem;
+  margin-bottom: var(--field-row-gap);
 }
 
 .form-card input[type="text"],
@@ -113,9 +124,9 @@ h1 {
   width: 100%;
   padding: 0.5rem;
   border-radius: 0.5rem;
-  border: 1px solid #444;
-  background: #181818;
-  color: #eee;
+  border: var(--field-border);
+  background: var(--field-background);
+  color: var(--control-text);
   font-size: 1rem;
   box-sizing: border-box;
 }
@@ -165,13 +176,13 @@ h1 {
 
 .output-pre {
   white-space: pre-wrap;
-  background-color: #181818;
-  color: #eee;
+  background-color: var(--field-background);
+  color: var(--control-text);
   padding: 1rem;
   margin: 1.5rem 0 0 0;
   border-radius: 0.7rem;
   font-family: monospace;
-  border: 1px solid #444;
+  border: var(--field-border);
   font-size: 1rem;
   overflow-x: auto;
   word-break: break-word;
@@ -318,11 +329,9 @@ footer a:hover {
 }
 .clear-dates-button {
   margin-left: auto;
-  padding: 0.3rem 0.5rem;
-  font-size: 0.85rem;
-  color: #eee;
-  background: #181818;
-  border: 1px solid #555;
+  color: var(--control-text);
+  background: var(--field-background);
+  border: var(--muted-border);
   white-space: nowrap;
 }
 @media (max-width: 440px) {
@@ -338,9 +347,9 @@ footer a:hover {
 }
 
 .form-section {
-  border: 1px solid #555;
+  border: var(--muted-border);
   border-radius: .85rem;
-  padding: .6rem;
+  padding: var(--section-padding);
   margin: 0;
   min-width: 0;
 }
@@ -371,7 +380,7 @@ footer a:hover {
 
 @media (max-width: 440px) {
   .form-card {
-    padding: .6rem;
+    padding: var(--section-padding);
   }
   .form-section .form-row {
     gap: .5rem;
@@ -389,7 +398,7 @@ footer a:hover {
   padding: .5rem;
   color: #ccc;
   background: #202020;
-  border: 1px solid #555;
+  border: var(--muted-border);
 }
 .entry-mode button[aria-pressed="true"] {
   color: #fff;
@@ -407,36 +416,34 @@ footer a:hover {
 .check-card {
   min-width: 0;
   margin: 0;
-  border: 1px solid #444;
+  border: var(--field-border);
   border-radius: .65rem;
-  padding: .6rem;
+  padding: var(--section-padding);
   background: #202020;
 }
-.check-allocation { display: flex; align-items: center; gap: .6rem; }
+.check-allocation { display: flex; align-items: center; gap: var(--action-gap); }
 .check-allocation label { flex: 1; min-width: 0; }
 .check-allocation button, .add-check {
-  color: #eee;
+  color: var(--control-text);
   background: #292929;
-  border: 1px solid #555;
-  padding: .45rem .65rem;
-  font-size: .85rem;
+  border: var(--muted-border);
 }
 .check-result, .check-hint { margin: .4rem 0 0; font-size: .85rem; overflow-wrap: anywhere; }
 .check-result { color: #b6d5c1; }
 .check-hint { color: #bbb; }
 
 .character-saves { min-width: 0; position: relative; margin-bottom: .6rem; }
-.character-save-buttons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.character-save-buttons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--action-gap); }
 .form-card .character-save-buttons button,
 .form-card .character-picker-actions button {
-  min-height: 26px; padding: 2px; margin: 0; font-size: .8rem; line-height: 1.2;
-  background: #333; color: #eee; border: 1px solid #777; border-radius: 5px;
+  margin: 0;
+  background: var(--action-background); color: var(--control-text); border: 1px solid #777; border-radius: 5px;
 }
 .character-save-note { font-size: .85rem; overflow-wrap: anywhere; margin: .3rem 0; }
 .character-save-note:empty { display: none; }
 .character-picker { min-width: 0; padding: 4px 0; }
-.form-card .character-picker select { width: 100%; min-width: 0; min-height: 26px; padding: 2px 4px; }
-.character-picker-actions { display: flex; gap: .5rem; }
+.form-card .character-picker select { width: 100%; min-width: 0; min-height: var(--action-height); padding: 2px 4px; }
+.character-picker-actions { display: flex; gap: var(--action-gap); }
 .character-picker-actions button { flex: 1; min-width: 0; }
 .character-picker-actions button:disabled { opacity: .45; }
 .character-saves button:focus-visible { outline: 2px solid #8dc8ff; outline-offset: 2px; }
@@ -451,12 +458,11 @@ footer a:hover {
 }
 .task-dc-row { align-items: end; }
 
-.instructions-content details { border-top: 1px solid #555; padding: .65rem 0; }
+.instructions-content details { border-top: var(--muted-border); padding: .65rem 0; }
 .instructions-content summary { cursor: pointer; font-weight: 600; }
 .instructions-content details p { margin: .6rem 0; }
 
 /* Shared compact sizing for actions; mode tabs, help icons and the primary submit retain their roles. */
-.app-container { --action-height: 26px; --action-gap: 4px; }
 .app-container button[type="button"]:not([aria-pressed]):not(.popover-help-trigger) {
   box-sizing: border-box;
   min-height: var(--action-height);
@@ -464,19 +470,9 @@ footer a:hover {
   font-size: .8rem;
   line-height: 1.2;
 }
-.app-container .character-save-buttons,
-.app-container .character-picker-actions,
-.app-container .check-allocation,
-.app-container .sheet-layout-actions,
-.app-container .sheet-layout-move,
-.app-container .sheet-template-row,
-.app-container .sheet-template-new,
-.app-container .output-controls { gap: var(--action-gap); }
 .app-container .character-save-buttons button { padding-inline: 2px; }
 
 /* One compact gap between field rows; block controls avoid textarea baseline space. */
-.form-card { --field-row-gap: 4px; }
-.form-card label { margin-bottom: var(--field-row-gap); }
 .form-card input:not([type="checkbox"]):not([type="file"]),
 .form-card select,
 .form-card textarea { display: block; }
@@ -513,7 +509,7 @@ footer a:hover {
     scrollbar-gutter: stable;
     padding-bottom: .5rem;
   }
-  .workspace-empty { display: block; margin: .6rem 0 0; padding: 1.25rem; background: #262626; border-radius: 1rem; color: #ccc; }
+  .workspace-empty { display: block; margin: .6rem 0 0; padding: 1.25rem; background: var(--panel-background); border-radius: 1rem; color: #ccc; }
   .income-results-pane .output-controls button { white-space: normal; overflow-wrap: anywhere; }
 }
 @media (min-width: 830px) and (max-width: 960px) {

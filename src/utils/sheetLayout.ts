@@ -1,34 +1,52 @@
-export const DEFAULT_SHEET_COLUMNS = [
-  'Activity', 'Date', 'Character', 'Description', 'Status', 'Task Level',
-  'DC', 'Assured?', 'Roll Result',
-  'Discord roll link', 'Income (gp)', 'Skill', 'Proficiency', 'Days', 'Start date', 'DC Mod', 'DC Adjustment',
-] as const;
+import { columnsById, sheetColumns } from './sheetColumns';
+
 export type SheetColumn = { id: number | string; label: string; enabled: boolean; negative?: boolean };
 export type SheetLayout = SheetColumn[];
-const numericIds = new Set([5, 6, 8, 10, 13, 16]);
-export const isNumericSheetColumn = (id: SheetColumn['id']) => typeof id === 'number' && numericIds.has(id);
-export const defaultSheetLayout = (): SheetLayout => [0, 1, 2, 3, 4, 5, 15, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16].map(id => ({ id, label: DEFAULT_SHEET_COLUMNS[id], enabled: id < 9 || id === 15 }));
+
+export const DEFAULT_SHEET_COLUMNS = columnsById.map(column => column.label);
+export const maxBlankColumns = 20;
+const supportedCounts = new Set([9, 10, 15, 16, columnsById.length]);
+
+export function isNumericSheetColumn(id: SheetColumn['id']): boolean {
+  return typeof id === 'number' && columnsById[id]?.numeric === true;
+}
+
+export function defaultSheetLayout(): SheetLayout {
+  return sheetColumns.map(({ id, label, enabled }) => ({ id, label, enabled }));
+}
+
+function validateColumn(entry: unknown): SheetColumn {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('Invalid sheet column.');
+  const { id, label, enabled, negative } = entry as Partial<SheetColumn>;
+  const base = typeof id === 'number' && Number.isInteger(id) && id >= 0 && id < columnsById.length;
+  const blank = typeof id === 'string' && /^blank-[1-9]\d{0,8}$/.test(id);
+  if ((!base && !blank) || typeof label !== 'string' || label.length > 60 || /[\p{Cc}\u2028\u2029]/u.test(label) ||
+      (base && !label.trim()) || (blank && label !== '') || typeof enabled !== 'boolean' ||
+      (negative !== undefined && (typeof negative !== 'boolean' || !isNumericSheetColumn(id)))) {
+    throw new Error('Invalid sheet column.');
+  }
+  return { id, label: label.trim(), enabled, ...(negative === undefined ? {} : { negative }) };
+}
 
 export function validateSheetLayout(value: unknown): SheetLayout {
-  if (!Array.isArray(value) || value.length < 9 || value.length > DEFAULT_SHEET_COLUMNS.length + 20) throw new Error('This sheet layout has the wrong columns.');
-  const columns = value.map((entry): SheetColumn => {
-    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('Invalid sheet column.');
-    const { id, label, enabled, negative } = entry as Partial<SheetColumn>;
-    const base = typeof id === 'number' && Number.isInteger(id) && id >= 0 && id < DEFAULT_SHEET_COLUMNS.length;
-    const blank = typeof id === 'string' && /^blank-[1-9]\d{0,8}$/.test(id);
-    if ((!base && !blank) || typeof label !== 'string' || label.length > 60 || /[\p{Cc}\u2028\u2029]/u.test(label) ||
-      (base && !label.trim()) || (blank && label !== '') || typeof enabled !== 'boolean' ||
-      (negative !== undefined && (typeof negative !== 'boolean' || !isNumericSheetColumn(id!)))) throw new Error('Invalid sheet column.');
-    return { id: id!, label: label.trim(), enabled, ...(negative === undefined ? {} : { negative }) };
-  });
-  const baseIds = columns.filter(c => typeof c.id === 'number').map(c => c.id as number);
-  if (new Set(columns.map(c => c.id)).size !== columns.length || ![9, 10, 15, 16, DEFAULT_SHEET_COLUMNS.length].includes(baseIds.length) ||
-    baseIds.some(id => id >= baseIds.length) || columns.length - baseIds.length > 20 || !columns.some(c => c.enabled)) {
+  if (!Array.isArray(value) || value.length < 9 || value.length > columnsById.length + maxBlankColumns) {
+    throw new Error('This sheet layout has the wrong columns.');
+  }
+  const columns = value.map(validateColumn);
+  const ids = new Set(columns.map(column => column.id));
+  const count = columns.filter(column => typeof column.id === 'number').length;
+  // Each historical format contained exactly the first N saved IDs, in any order.
+  if (ids.size !== columns.length || !supportedCounts.has(count) ||
+      columnsById.slice(0, count).some(column => !ids.has(column.id)) ||
+      columns.length - count > maxBlankColumns || !columns.some(column => column.enabled)) {
     throw new Error('Include every supported column once and show at least one.');
   }
-  for (let id = baseIds.length; id < DEFAULT_SHEET_COLUMNS.length; id++) columns.push({ id, label: DEFAULT_SHEET_COLUMNS[id], enabled: false });
+  for (const { id, label } of columnsById.slice(count)) {
+    columns.push({ id, label, enabled: false });
+  }
   return columns;
 }
+
 export function parseSheetLayout(text: string): SheetLayout {
   if (new TextEncoder().encode(text).length > 100_000) throw new Error('This layout file is too large.');
   let data;

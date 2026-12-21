@@ -303,6 +303,16 @@ export const resultLabels: Record<Result, string> = {
   failure: "Failure", criticalFailure: "Critical failure",
 };
 
+export const difficultyOptions = [
+  { adjustment: -10, label: "Incredibly easy" },
+  { adjustment: -5, label: "Very easy" },
+  { adjustment: -2, label: "Easy" },
+  { adjustment: 0, label: "" },
+  { adjustment: 2, label: "Hard" },
+  { adjustment: 5, label: "Very hard" },
+  { adjustment: 10, label: "Incredibly hard" },
+] as const;
+
 export function taskDC(level: number, adjustment = 0): number {
   if (!Number.isSafeInteger(adjustment)) throw new Error("Enter a whole number for the DC adjustment.");
   const row = T.find(row => row.level === level);

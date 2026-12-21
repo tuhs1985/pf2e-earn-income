@@ -1,50 +1,32 @@
-import { useEffect, useRef, useState } from 'react';
-import { type CharacterProfile, type SkillDraft, storageKey, profileKey, profileFromDraft, parseProfiles,
-  serializeProfiles, mergeProfiles } from './utils/characterProfiles';
-
+import { useRef, useState } from 'react';
+import useInteractionNotice from './useInteractionNotice';
+import {
+  type CharacterProfile, type SkillDraft, mergeProfiles, parseProfiles, profileFromDraft,
+  profileKey, serializeProfiles, withSheetSettings,
+} from './utils/characterProfiles';
+import { readProfiles, writeProfiles } from './utils/characterStorage';
 import { savedSheetSettings, type SheetSettings } from './utils/sheetTemplates';
 
-type Props = { name: string; level: string; skills: SkillDraft[]; selectedSkill: number; sheetSettings: SheetSettings; onSave: (p: CharacterProfile) => void; onLoad: (p: CharacterProfile) => void | boolean };
+type Props = {
+  name: string;
+  level: string;
+  skills: SkillDraft[];
+  selectedSkill: number;
+  sheetSettings: SheetSettings;
+  onSave: (profile: CharacterProfile) => void;
+  onLoad: (profile: CharacterProfile) => void | boolean;
+};
+
 export default function CharacterSaves({ name, level, skills, selectedSkill, sheetSettings, onSave, onLoad }: Props) {
   const [loaded, setLoaded] = useState<string>();
   const [picker, setPicker] = useState<'load' | 'delete' | null>(null);
   const [profiles, setProfiles] = useState<CharacterProfile[]>([]);
   const [selected, setSelected] = useState('');
-  const [notice, updateNotice] = useState('');
-  const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  function setNotice(message: string) {
-    if (dismissTimer.current !== null) clearTimeout(dismissTimer.current);
-    dismissTimer.current = null;
-    updateNotice(message);
-  }
+  const [notice, setNotice] = useInteractionNotice();
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (!notice) return;
-    const dismiss = () => {
-      if (dismissTimer.current !== null) return;
-      dismissTimer.current = setTimeout(() => {
-        dismissTimer.current = null;
-        updateNotice('');
-      }, 0);
-    };
-    // Capture catches interactions throughout the app, including nested scrollers.
-    // The action that creates a notice has already passed this capture phase.
-    // Wait until clicks/key actions finish before collapsing the message space.
-    // A new notice from that action cancels dismissal of the previous one.
-    const events = ['click', 'keyup', 'input', 'change', 'scroll', 'wheel', 'touchmove'];
-    for (const event of events) document.addEventListener(event, dismiss, { capture: true, passive: true });
-    return () => {
-      if (dismissTimer.current !== null) clearTimeout(dismissTimer.current);
-      dismissTimer.current = null;
-      for (const event of events) document.removeEventListener(event, dismiss, true);
-    };
-  }, [notice]);
-  function read() {
-    const text = localStorage.getItem(storageKey);
-    return text ? parseProfiles(text) : [];
-  }
+
   function write(next: CharacterProfile[]) {
-    localStorage.setItem(storageKey, serializeProfiles(next));
+    writeProfiles(next);
     setProfiles(next);
     setPicker(null);
   }
@@ -55,8 +37,8 @@ export default function CharacterSaves({ name, level, skills, selectedSkill, she
   }
   function save() { attempt(() => {
     const settings = savedSheetSettings(sheetSettings);
-    const profile = { ...profileFromDraft(name, skills, selectedSkill, level), sheetLayout: settings.layout, sheetTemplates: settings.templates, activeSheetTemplate: settings.active };
-    const current = read();
+    const profile = withSheetSettings(profileFromDraft(name, skills, selectedSkill, level), settings);
+    const current = readProfiles();
     const replacing = current.filter(p => profileKey(p.name) === profileKey(profile.name));
     if (replacing.length && !window.confirm(`Overwrite saved character${replacing.length > 1 ? 's' : ''}: ${replacing.map(p => p.name).join(', ')}?`)) return;
     write(mergeProfiles(current, [profile]));
@@ -65,13 +47,13 @@ export default function CharacterSaves({ name, level, skills, selectedSkill, she
     setNotice(`Saved ${profile.name}.`);
   }); }
   function openPicker(mode: 'load' | 'delete') { attempt(() => {
-    const current = read();
+    const current = readProfiles();
     if (!current.length) { setPicker(null); setNotice('No saved characters yet.'); return; }
     setProfiles(current); setSelected(current.some(p => profileKey(p.name) === loaded) ? loaded! : profileKey(current[0].name));
     setPicker(mode); setNotice('');
   }); }
   function choose() { attempt(() => {
-    const current = read();
+    const current = readProfiles();
     const profile = current.find(p => profileKey(p.name) === selected);
     if (!profile) { setPicker(null); setNotice('That save is no longer available. Open the list again.'); return; }
     if (picker === 'load') {
@@ -84,7 +66,7 @@ export default function CharacterSaves({ name, level, skills, selectedSkill, she
     }
   }); }
   function exportAll() { attempt(() => {
-    const current = read();
+    const current = readProfiles();
     if (!current.length) { setNotice('Save a character before exporting.'); return; }
     const url = URL.createObjectURL(new Blob([serializeProfiles(current)], { type: 'application/json' }));
     const link = document.createElement('a'); link.href = url; link.download = 'pf2e-earn-income-characters.json';
@@ -97,7 +79,7 @@ export default function CharacterSaves({ name, level, skills, selectedSkill, she
     try {
       if (file.size > 1024 * 1024) throw new Error('This backup is too large (maximum 1 MB).');
       const incoming = parseProfiles(await file.text());
-      const current = read();
+      const current = readProfiles();
       const existingNames = new Set(current.map(p => profileKey(p.name)));
       const conflicts = incoming.filter(p => existingNames.has(profileKey(p.name)));
       if (conflicts.length && !window.confirm(`Replace ${conflicts.length} saved character(s) with matching names? Cancel keeps all saves unchanged.`)) return;
