@@ -4,6 +4,12 @@ A mobile-friendly Pathfinder Second Edition downtime calculator that turns work 
 
 [Open the website](https://earnincome.tuhsrpg.com/) · [Report an issue](https://github.com/tuhs1985/pf2e-earn-income/issues)
 
+## Offline downloads and releases
+
+See the [release history](CHANGELOG.md) and [GitHub Releases](https://github.com/tuhs1985/pf2e-earn-income/releases). Each published major or minor release includes a single HTML download. Choose the latest release ending in `.0` for the standalone file. Download it and open it directly in a browser. No server or network connection is required for calculations.
+
+Export a character backup before switching files, browsers or devices. Local file storage may vary by browser and is separate from the website. Import your backup in the new file. If clipboard permissions prevent automatic copying, select and copy the summary manually.
+
 ## What's new in v2.0
 
 - Linked **Start Date, Days, and End Date**: enter any two to calculate the third.
@@ -148,6 +154,10 @@ Tests cover sheet formatting, formula protection, layout and template validation
 The browser suite uses Playwright Core with installed Microsoft Edge. Set `BROWSER_CHANNEL=chrome` for installed Chrome. Tests run serially against local Vite servers with disposable profiles, an Eastern time zone and a simulated clipboard. They cover character overwrites and backup transfers, calendar dates across daylight saving, keyboard access to instructions, adjusted DCs, manual counts, stale output, sheet edits and responsive pane scrolling.
 
 ### Build and preview
+
+For the offline edition, run `npm run build:standalone` followed by `npm run test:standalone`. The versioned HTML and release notes go into the ignored `releases/` directory. See the [release procedure](docs/workflow.md#versioned-releases).
+
+For the website, run the following commands.
 
     npm run build
     npm run preview

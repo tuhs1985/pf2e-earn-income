@@ -49,6 +49,12 @@ Use the owner’s app-selected Sol Light preference and work inline. Helpers are
 
 Return: ID and verified/partial/blocked outcome, files/reasons, commands/results and unrun checks, findings with severity/location/evidence/implication/recommendation, elapsed time, available usage or unavailable, integration/rework, gaps and owned-resource cleanup. Do not claim savings from unmeasured comparisons or infer per-agent cost from aggregate quota changes.
 
+## Versioned releases
+
+Keep pending changes under Unreleased in [CHANGELOG.md](../CHANGELOG.md). For each stable release, set the package and lockfile version together and move the notes under one exact `## X.Y.Z` heading. Start with the existing 2.0.0 baseline. Run the release checks above plus `npm run build:standalone` and `npm run test:standalone`.
+
+After explicit release authorization and pushing the reviewed source, tag that commit with `vX.Y.Z` and push that individual tag. The [release workflow](../.github/workflows/release.yml) checks the version and notes, runs tests, and creates a GitHub Release. Versions with patch zero include the HTML attachment. Patch releases record notes only. Confirm the release and download the asset for an offline smoke test. Do not overwrite existing releases. Pages deployment remains separate.
+
 ## Close and resume
 
 Inspect the focused diff and evidence; reconcile OpenSpec tasks, affected docs and HANDOFF, then read them back and check links. Archive/sync only verified completed scope when authorized; an archive does not authorize release. Keep unfinished scope open. Do not automatically commit or publish. On resume use Git plus latest HANDOFF, not remembered state.

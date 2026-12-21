@@ -8,6 +8,8 @@
     "test:browser": "node --test --test-concurrency=1 tests/browser/*.test.mjs",
     "dev": "vite",
     "build": "vite build",
+    "build:standalone": "node scripts/standalone.mjs",
+    "test:standalone": "node tests/standalone.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "predeploy": "npm run build",

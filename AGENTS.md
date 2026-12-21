@@ -22,6 +22,8 @@ Work inline; this repository is expected to need no helper agents. Request and r
 
 ## Production boundary
 
+Track every stable version in [CHANGELOG.md](CHANGELOG.md). Follow the [release procedure](docs/workflow.md#versioned-releases) and provide a tested standalone HTML file for every major and minor release.
+
 This is an active GitHub Pages distribution workspace. `dist` and dependencies may exist. Developer docs, OpenSpec, role records and private evidence must stay outside `src`, `public`, production dependencies and deployment inputs. Deployment remains `gh-pages -d dist`. Do not modify the Crafting repo or create another Obsidian vault.
 
 ## Fuel Guard
