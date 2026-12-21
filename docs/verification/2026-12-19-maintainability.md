@@ -1,6 +1,6 @@
 # Earn Income maintainability verification
 
-Local branch `refactor/maintainability-pass` based on 209fa2a, December 19, 2026. The starting tree contained only the untracked [OpenSpec plan](../../openspec/changes/improve-maintainability/tasks.md). Checks were performed inline.
+Local branch `refactor/maintainability-pass` based on 209fa2a, December 19, 2026. The starting tree contained only the untracked [OpenSpec plan](../../openspec/changes/archive/2026-12-20-improve-maintainability/tasks.md). Checks were performed inline.
 
 ## Baseline
 

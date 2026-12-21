@@ -3,4 +3,4 @@
 - [x] 2. Group and label outcomes in summary/sheet without changing payout math.
 - [x] 3. Run focused and appropriate code checks; document evidence and checkpoint.
 
-Evidence: [verification](../../../docs/verification/2026-12-06-assurance-output.md).
+Evidence: [verification](../../../../docs/verification/2026-12-06-assurance-output.md).
