@@ -1,3 +1,7 @@
+# Publication approved - 2026-12-26
+
+Robert approved the corrected Designer layout and authorized PR #4 merge and Pages deployment of v2.1.0. Runtime changes are verified at 8cb8cf9. Deployment proceeds from protected main through gh-pages -d dist. Next GitHub download milestone remains 2.5.0. Both completed OpenSpec changes remain unarchived.
+
 # Publication paused - 2026-12-26
 
 Draft PR #4 contains the initial 2.1.0 Designer and release-policy update. Robert caught incorrect template chooser placement before merge. Corrected to the Game Summary/Crafting header arrangement, with Files in the shared navigation, template tools above output tabs and save actions below rows. Publication remains paused for review. Latest standalone is releases/designer-header-fix-1226/pf2e-earn-income-v2.1.0.html. No deployment.
