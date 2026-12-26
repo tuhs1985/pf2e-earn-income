@@ -21,7 +21,11 @@ export async function openPage(t, width = 860) {
   await page.addInitScript(() => {
     window.copies = [];
     Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: async text => { window.copies.push(text); } }
+      value: {
+        writeText: async (text) => {
+          window.copies.push(text);
+        },
+      },
     });
   });
   await page.goto(server.resolvedUrls.local[0]);
@@ -44,4 +48,10 @@ export async function sheet(page) {
   await button(page, 'Generate Summary');
   await button(page, 'Sheet row');
   return page.locator('.output-section');
+}
+export async function renameBlock(page, id, value) {
+  await page.locator('.block-list [data-reorder-id="' + id + '"] .field-button').click();
+  const label = page.getByRole('dialog').getByRole('textbox').first();
+  await label.fill(value);
+  await button(page, 'Done');
 }

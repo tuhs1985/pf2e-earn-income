@@ -6,7 +6,7 @@ A mobile-friendly Pathfinder Second Edition downtime calculator that turns work 
 
 ## Offline downloads and releases
 
-See the [release history](CHANGELOG.md) and [GitHub Releases](https://github.com/tuhs1985/pf2e-earn-income/releases). Each published major or minor release includes a single HTML download. Choose the latest release ending in `.0` for the standalone file. Download it and open it directly in a browser. No server or network connection is required for calculations.
+See the [release history](CHANGELOG.md) and [GitHub Releases](https://github.com/tuhs1985/pf2e-earn-income/releases). Downloads follow half-version milestones such as 2.5.0, 3.0.0 and 3.5.0. The live website gets intermediate updates. Choose the latest GitHub release for the standalone HTML file. Download it and open it directly in a browser. No server or network connection is required for calculations.
 
 Export a character backup before switching files, browsers or devices. Local file storage may vary by browser and is separate from the website. Import your backup in the new file. If clipboard permissions prevent automatic copying, select and copy the summary manually.
 
@@ -33,7 +33,7 @@ Skill modifiers and per-check overrides accept addition/subtraction with optiona
 
 **Save, Load, Delete, Export, Import** appear directly below the character name:
 
-- Save stores the character name, level, skill list, selected skill, sheet templates, and active template in this browser. New names create new profiles; matching names (ignoring case and surrounding spaces) require confirmation before replacement.
+- Save stores the character name, level, skill list, selected skill, Summary and Sheet templates, and their active selections in this browser. New names create new profiles; matching names (ignoring case and surrounding spaces) require confirmation before replacement.
 - Load restores character settings while keeping the current downtime and work entries.
 - Delete asks for confirmation and removes the stored profile, keeping the current form values.
 - Export downloads all saved Earn Income profiles as JSON.
@@ -104,9 +104,9 @@ Enter counts of critical successes, successes, failures, and critical failures.
 
 ### 5. Generate the summary
 
-Optionally include a Discord rolls link, then select **Generate Summary**. The app displays a Markdown summary and attempts to copy it to the clipboard.
+Optionally include a Discord rolls link, then select **Generate Summary**. The app shows the selected summary and attempts to copy it. Discord Markdown is the default.
 
-The summary includes the character, date range, skill, work description, task level, proficiency, adjusted DC, outcomes, and total earnings. A supplied Discord rolls link makes the Results text clickable. In Check List mode, outcome counts represent **days covered**, not the number of individual checks.
+The default summary includes the character, date range, skill, work description, task level, proficiency, adjusted DC, outcomes, and total earnings. A supplied Discord rolls link makes the Results text clickable. In Check List mode, outcome counts represent **days covered**, not the number of individual checks.
 
 Clipboard access depends on browser permissions and a secure context such as HTTPS or localhost. Only explicitly saved character profiles persist. Downtime dates, work descriptions, rolls, results, links, and temporary modifier overrides are not saved across a reload.
 
@@ -116,11 +116,18 @@ After generating a result, select **Sheet row**. Copy one tab-separated data row
 
 Default columns are Activity, Date, Character, Description, Status, Task Level, DC Mod, DC, Assured?, and Roll Result. Date uses the downtime end date; DC comes from task level plus the selected PF2e difficulty and additive Manual Adj. These adjustments apply to rolled checks and Assurance; payout rates still use task level. DC Mod is blank at the default difficulty. Otherwise it shows the difficulty name, or the combined numeric adjustment when Manual Adj. is entered. Optional DC Adjustment always gives the combined number. Other optional columns include total Income (numeric gp), the Discord roll link, Skill, Proficiency, Days, and Start date. Roll Result is populated for a single check; multiple checks and manual counts have no single roll total.
 
-#### Columns and templates
+### 7. Designer
 
-After importing a replacement for the current character, use **Load** to reopen it. If stored templates have changed, the app blocks stale template edits until you reload the character.
+Open **Designer** from the header before entering a roll, or use **Edit summary** or **Edit columns** after generating. The editor uses fictional sample data. Switch between manual, rolled, Assurance and mixed examples without affecting your downtime. In **Edit**, the hint under each field explains its output and when it may be blank. On phones, **Preview ↓** and **↑ Editor** jump between panes.
 
-**Edit columns** to show/hide, rename, reorder, add blank cells, or make numeric values negative. **Negative** keeps negative numbers negative and leaves zeros and blanks unchanged. Save a character to store up to ten named templates, including Default. **New** begins with the current arrangement; the same **Save** button saves the new name. Character backups include templates and the active selection. Default cannot be deleted. Switching templates warns before discarding unsaved edits. Older single-layout saves load as Default; older character-only saves use the default columns. Layout export/import transfers one layout; imported edits stay in the working preview until saved. Text is protected from spreadsheet formula interpretation.
+- **Summary** offers a formatted preview, Discord Markdown and plain text. Select a name or **Edit** to change content, labels, emphasis and spacing. Try joining Character and Skill with a pipe, then place Results and Money earned on separate lines.
+- **Sheet** supports renamed headers, hidden and blank columns, repeated values and composite cells. For “Lore — Repairing armor”, edit Description, add Skill, move it above Description and set the separator on Description to “ — ”. Missing values drop their punctuation. Single numeric fields support Negative. Composite cells are text and receive spreadsheet formula protection.
+- Drag the six-dot grip to reorder a block, column or value. Release within its own list to move it. Near the edge, the editor pane or phone page scrolls. Escape or dropping outside cancels. Up/down arrows remain available for keyboard and touch.
+- **Use once** returns to the calculator with a temporary layout without changing saved templates. **Save template** stores the design and stays in Designer with the existing selection. **Save and use** stores, selects and returns. Save a character first to keep named templates. Choose **Duplicate**, name the copy and save to preserve the original. Each character supports ten templates per format including an undeletable Default. The editor identifies the design currently in use.
+- **Reset** restores the original layout in the editor. Undo reverses recent changes. Reset sample affects only example values.
+- **Files → Export layout** shares one design, including literal text and labels. Check those for private information. **Files → Import layout** stages a design for review. Use a character backup to transfer both collections and active selections. After importing a replacement character, reload it before editing.
+
+Older sheet files, single layouts and character backups remain readable. The first successful write stores profiles separately under the v2 browser key, leaving the v1 data available for rollback. Export a backup before changing versions. Older builds cannot read composite layouts. For recovery, open the prior build with its original data or matching backup, and preserve newer exports for use in Designer.
 
 ## Responsive workspace
 
@@ -155,7 +162,7 @@ The browser suite uses Playwright Core with installed Microsoft Edge. Set `BROWS
 
 ### Build and preview
 
-For the offline edition, run `npm run build:standalone` followed by `npm run test:standalone`. The versioned HTML and release notes go into the ignored `releases/` directory. See the [release procedure](docs/workflow.md#versioned-releases).
+For the offline edition, run `npm run build:standalone` followed by `npm run test:standalone`. This works at any version. The HTML goes into the ignored `releases/` directory. At milestones, `npm run release:prepare` builds the file and extracts release notes. See the [release procedure](docs/workflow.md#versioned-releases).
 
 For the website, run the following commands.
 

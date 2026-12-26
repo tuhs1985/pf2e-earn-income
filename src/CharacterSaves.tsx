@@ -2,22 +2,22 @@ import { useRef, useState } from 'react';
 import useInteractionNotice from './useInteractionNotice';
 import {
   type CharacterProfile, type SkillDraft, mergeProfiles, parseProfiles, profileFromDraft,
-  profileKey, serializeProfiles, withSheetSettings,
+  profileKey, serializeProfiles,
 } from './utils/characterProfiles';
 import { readProfiles, writeProfiles } from './utils/characterStorage';
-import { savedSheetSettings, type SheetSettings } from './utils/sheetTemplates';
+import type { OutputDesign } from './useOutputDesign';
 
 type Props = {
   name: string;
   level: string;
   skills: SkillDraft[];
   selectedSkill: number;
-  sheetSettings: SheetSettings;
+  design: OutputDesign;
   onSave: (profile: CharacterProfile) => void;
   onLoad: (profile: CharacterProfile) => void | boolean;
 };
 
-export default function CharacterSaves({ name, level, skills, selectedSkill, sheetSettings, onSave, onLoad }: Props) {
+export default function CharacterSaves({ name, level, skills, selectedSkill, design, onSave, onLoad }: Props) {
   const [loaded, setLoaded] = useState<string>();
   const [picker, setPicker] = useState<'load' | 'delete' | null>(null);
   const [profiles, setProfiles] = useState<CharacterProfile[]>([]);
@@ -36,10 +36,10 @@ export default function CharacterSaves({ name, level, skills, selectedSkill, she
     }
   }
   function save() { attempt(() => {
-    const settings = savedSheetSettings(sheetSettings);
-    const profile = withSheetSettings(profileFromDraft(name, skills, selectedSkill, level), settings);
+    const profile = { ...profileFromDraft(name, skills, selectedSkill, level), designs: design.library };
     const current = readProfiles();
     const replacing = current.filter(p => profileKey(p.name) === profileKey(profile.name));
+    design.check(replacing[0]);
     if (replacing.length && !window.confirm(`Overwrite saved character${replacing.length > 1 ? 's' : ''}: ${replacing.map(p => p.name).join(', ')}?`)) return;
     write(mergeProfiles(current, [profile]));
     setLoaded(profileKey(profile.name));

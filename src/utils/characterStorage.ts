@@ -1,12 +1,13 @@
 import { parseProfiles, profileKey, serializeProfiles, withSheetSettings, type CharacterProfile } from './characterProfiles';
 import { loadSheetSettings, type SheetSettings } from './sheetTemplates';
 
-const storageKey = 'pf2e-earn-income.characters.v1';
+const legacyKey = 'pf2e-earn-income.characters.v1';
+const storageKey = 'pf2e-earn-income.characters.v2';
 type ProfileStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 // Resolve storage at the point of use so the form still works when access is denied.
 export function readProfiles(storage: ProfileStorage = localStorage): CharacterProfile[] {
-  const text = storage.getItem(storageKey);
+  const text = storage.getItem(storageKey) ?? storage.getItem(legacyKey);
   return text ? parseProfiles(text) : [];
 }
 
