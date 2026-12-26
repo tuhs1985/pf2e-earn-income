@@ -68,6 +68,12 @@ Preserve the original 2.0.0 download. Reserve new GitHub releases for X.5.0 and 
 3. Commit and push reviewed sources only when authorized. With explicit release authorization, verify the commit, create its annotated `vX.Y.Z` tag and push only that tag. Never move a tag or replace an existing release.
 4. The [tag workflow](../.github/workflows/release.yml) runs tests, checks milestone, tag, package, lockfile and notes, then tests the HTML offline in Chrome before publishing both notes and download. Verify the published notes and download offline. Inspect failures before retrying. Website deployment requires separate authorization.
 
+## Pages workflow
+
+After activation, npm run deploy still builds dist and publishes it with gh-pages -d dist. The postdeploy script dispatches pages.yml from main. This workflow uploads the distribution branch and deploys with Node 24-compatible Pages actions. It is manual so ordinary source pushes do not deploy the website.
+
+Activation requires Pages to use GitHub Actions as its publishing source, and the github-pages environment to allow main. Preserve the custom domain, HTTPS and existing environment branch policies. Merge the workflow first. Verify a hosted deployment before calling the warning resolved. To roll back, restore branch publishing from gh-pages at / and remove the lifecycle dispatch.
+
 ## Close and resume
 
 Inspect the focused diff and evidence; reconcile OpenSpec tasks, affected docs and HANDOFF, then read them back and check links. Archive/sync only verified completed scope when authorized; an archive does not authorize release. Keep unfinished scope open. Do not automatically commit or publish. On resume use Git plus latest HANDOFF, not remembered state.

@@ -1,3 +1,15 @@
+# Pages migration authorized - 2026-12-26
+
+Robert explicitly authorized commit, push, merge, switching Pages to Actions and deployment through completion. The prepared workflow remains on codex/node24-pages, with the app version unchanged at 2.1.0. Preserve the custom domain, HTTPS and existing main/gh-pages environment policies. Verify the hosted run and live assets before recording completion.
+
+# Pages publication blocked pending explicit authorization - 2026-12-26
+
+The Pages runtime fix is prepared locally on codex/node24-pages. Automatic approval review rejected the combined commit/push/PR command because the current warning-fix request did not explicitly authorize publication side effects. Do not retry indirectly. No commit, push, PR, Pages source change or deployment occurred. Obtain explicit authorization to commit/push, merge, switch Pages to Actions and redeploy.
+
+# Pages workflow prepared - 2026-12-26
+
+Branch codex/node24-pages from clean main at 00b84d8 contains a local replacement for the generated Pages workflow. See openspec/changes/node24-pages. Package version stays 2.1.0. predeploy/build and gh-pages -d dist are preserved; postdeploy dispatches pages.yml on main. Both main and gh-pages already appear in the github-pages environment branch policy. Activation still requires commit/PR merge and switching Pages build_type from legacy to workflow. Do not claim the warning resolved until a hosted run succeeds without its annotation and the live assets match.
+
 # Publication approved - 2026-12-26
 
 Robert approved the corrected Designer layout and authorized PR #4 merge and Pages deployment of v2.1.0. Runtime changes are verified at 8cb8cf9. Deployment proceeds from protected main through gh-pages -d dist. Next GitHub download milestone remains 2.5.0. Both completed OpenSpec changes remain unarchived.

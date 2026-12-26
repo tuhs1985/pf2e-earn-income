@@ -162,7 +162,7 @@ The browser suite uses Playwright Core with installed Microsoft Edge. Set `BROWS
 
 ### Build and preview
 
-For the offline edition, run `npm run build:standalone` followed by `npm run test:standalone`. This works at any version. The HTML goes into the ignored `releases/` directory. At milestones, `npm run release:prepare` builds the file and extracts release notes. See the [release procedure](docs/workflow.md#versioned-releases).
+For the offline edition, run `npm run build:standalone` followed by `npm run test:standalone`. This works at any version. The HTML goes into the ignored `releases/` directory. At milestones, `npm run release:prepare` builds the file and extracts release notes. See the [release procedure](docs/workflow.md#versioned-releases). Pages deployments use the [deployment workflow](docs/workflow.md#pages-workflow) after activation.
 
 For the website, run the following commands.
 
