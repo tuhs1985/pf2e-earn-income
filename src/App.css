@@ -514,7 +514,6 @@ footer a:hover {
 }
 @media (min-width: 830px) and (max-width: 960px) {
   .income-results-pane .output-controls button { padding-inline: .35rem; font-size: .875rem; }
-  .income-results-pane .sheet-layout-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .income-workspace { margin: 0; }

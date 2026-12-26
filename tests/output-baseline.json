@@ -1,0 +1,18 @@
+[
+  [
+    "**Character:** Alice\n**Days:** 03/07 - 03/09\n**Skill Used:** Lore\n> *Work*\n**Task Level Attempted:** Trained Level 1; **DC** 15\n**Results:** 3 × Successes\n**Money Earned:** 6 sp",
+    "Activity\tDate\tCharacter\tDescription\tStatus\tTask Level\tDC Mod\tDC\tAssured?\tRoll Result\nEarn Income\t2026-03-09\tAlice\tWork\tSuccess\t1\t\t15\t\t"
+  ],
+  [
+    "**Character:** Alice\n**Days:** 03/07 - 03/09\n**Skill Used:** Lore\n> *Work*\n**Task Level Attempted:** Trained Level 1; **DC** 17\n**Results:** [2 × Successes (Assurance 18), 1 × Successes (Roll 23)](<https://discord.com/channels/1/2/3>)\n**Money Earned:** 6 sp",
+    "Activity\tDate\tCharacter\tDescription\tStatus\tTask Level\tDC Mod\tDC\tAssured?\tRoll Result\nEarn Income\t2026-03-09\tAlice\tWork\t2 x Success (Assurance 18); 1 x Success (Roll 23)\t1\tHard\t17\tMixed\t"
+  ],
+  [
+    "**Character:** Alice\n**Days:** 03/07 - 03/09\n**Skill Used:** Lore\n> *Work*\n**Task Level Attempted:** Trained Level 1; **DC** 15\n**Results:** 3 × Successes (Assurance 18)\n**Money Earned:** 6 sp",
+    "Activity\tDate\tCharacter\tDescription\tStatus\tTask Level\tDC Mod\tDC\tAssured?\tRoll Result\nEarn Income\t2026-03-09\tAlice\tWork\tSuccess (Assurance 18)\t1\t\t15\tTRUE\t18"
+  ],
+  [
+    "**Character:** Alice\n**Days:** 03/07 - 03/09\n**Skill Used:** Lore\n> *Work*\n**Task Level Attempted:** Trained Level 1; **DC** 15\n**Results:** 1 × Failures\n*One result applied to all 3 downtime days*\n**Money Earned:** 6 cp\n*Experienced Professional applied*",
+    "Activity\tDate\tCharacter\tDescription\tStatus\tTask Level\tDC Mod\tDC\tAssured?\tRoll Result\nEarn Income\t2026-03-09\tAlice\tWork\tFailure\t1\t\t15\t\t"
+  ]
+]

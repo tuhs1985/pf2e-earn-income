@@ -51,9 +51,22 @@ Return: ID and verified/partial/blocked outcome, files/reasons, commands/results
 
 ## Versioned releases
 
-Keep pending changes under Unreleased in [CHANGELOG.md](../CHANGELOG.md). For each stable release, set the package and lockfile version together and move the notes under one exact `## X.Y.Z` heading. Start with the existing 2.0.0 baseline. Run the release checks above plus `npm run build:standalone` and `npm run test:standalone`.
+Maintain [Unreleased](../CHANGELOG.md#unreleased) as part of each user-facing change without waiting for a reminder. When preparing a website update, apply the highest applicable increment once across all pending work. Check both `package.json` and the root versions in `package-lock.json`.
 
-After explicit release authorization and pushing the reviewed source, tag that commit with `vX.Y.Z` and push that individual tag. The [release workflow](../.github/workflows/release.yml) checks the version and notes, runs tests, and creates a GitHub Release. Versions with patch zero include the HTML attachment. Patch releases record notes only. Confirm the release and download the asset for an offline smoke test. Do not overwrite existing releases. Pages deployment remains separate.
+| Website changes | Increment | Command |
+| --- | --- | --- |
+| Fixes or changed database, rules data or content | Patch, e.g. 2.0.0 → 2.0.1 | `npm version patch --no-git-tag-version` |
+| Any new feature, including bundles with fixes or data | Minor, e.g. 2.0.1 → 2.1.0 | `npm version minor --no-git-tag-version` |
+| Documentation, housekeeping or unchanged data alone | None | Skip versioning |
+
+Major changes require explicit approval. Use the approved number, e.g. `npm version 3.0.0 --no-git-tag-version`. Skip the bump if already applied. Label shipped entries under Unreleased with their website version (e.g. `- **2.0.1** Fixed …`). Intermediate updates ship through Pages only. Local HTML previews work at any version with `npm run build:standalone` followed by `npm run test:standalone`.
+
+Preserve the original 2.0.0 download. Reserve new GitHub releases for X.5.0 and X.0.0 milestones such as 2.5.0, 3.0.0 and 3.5.0.
+
+1. Consolidate the accumulated notes under one exact `## X.Y.Z` heading immediately below Unreleased. Retain intermediate version labels and all earlier releases. Keep pending future changes under Unreleased.
+2. Run the relevant checks above, `npm test`, `npm run release:prepare -- vX.Y.Z` and `npm run test:standalone`. Review `releases/vX.Y.Z.md` and `releases/pf2e-earn-income-vX.Y.Z.html`. These ignored files stay outside Pages. Rebuild after any failure before trusting existing files.
+3. Commit and push reviewed sources only when authorized. With explicit release authorization, verify the commit, create its annotated `vX.Y.Z` tag and push only that tag. Never move a tag or replace an existing release.
+4. The [tag workflow](../.github/workflows/release.yml) runs tests, checks milestone, tag, package, lockfile and notes, then tests the HTML offline in Chrome before publishing both notes and download. Verify the published notes and download offline. Inspect failures before retrying. Website deployment requires separate authorization.
 
 ## Close and resume
 

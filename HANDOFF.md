@@ -1,6 +1,24 @@
+# Publication checkpoint - 2026-12-26
+
+Prepared website version 2.1.0 on codex/output-designer for the authorized commit, push and deployment. Includes the verified Designer revision 1 and pending release-policy harmonization. Publication uses a pull request into protected main. Version and lockfile match. Next download milestone is 2.5.0. See [Designer verification](docs/verification/2026-12-26-shared-designer.md) and [release policy verification](docs/verification/2026-12-20-milestones.md). Both OpenSpec changes are complete and remain unarchived.
+
+# Current checkpoint - 2026-12-26 shared Designer implementation
+
+Shared Designer revision 1 is implemented locally on codex/output-designer at 4926633. Summary blocks, Sheet columns and component values have grip dragging and arrow alternatives. Files groups imports and exports. Save template, Save and use and Use once are distinct. See [verification](docs/verification/2026-12-26-shared-designer.md). The latest preview is releases/designer-standard-1226/pf2e-earn-income-v2.0.0.html. All pre-existing edits and older previews remain. No publication or archive performed.
+
+# Current checkpoint - 2026-12-26
+
+Installed the approved shared Designer standard revision 1 in docs/TUHSRPG-DESIGNER.md and linked it from AGENTS.md. Verified byte-for-byte against Crafting and checked the discovery link. Documentation adoption only. Existing Designer implementation still needs reconciliation with the new standard, including grip dragging and action wording, when implementation is requested.
+
+Designer visual integration verified on codex/output-designer at 4926633. Field explanations are verified in both editors. The latest preview is under releases/designer-help-1226. See [verification](docs/verification/2026-12-25-output-designer.md#visual-integration-december-26). Earlier preview and release-policy work preserved. No commit or deployment.
+
+# Current checkpoint - 2026-12-25
+
+[Output Designer](openspec/changes/add-output-designer/tasks.md) implemented locally on codex/output-designer from 4926633. See [verification](docs/verification/2026-12-25-output-designer.md). Summary and Sheet use separate templates. Old storage stays available for rollback. Open Designer and use Duplicate, Save and Use template to keep and select a named layout. Existing release-policy work remains in this checkout. Keep it accounted for during review. No commits, publication or archive authorized. For the next website update apply the feature version rule once and use a PR for protected main.
+
 # Current checkpoint - 2026-12-20
 
-The first [tracked release](CHANGELOG.md), v2.0.0, was published at d17fd7b and its downloaded HTML passed the offline Edge check. The release workflow now uses checkout and setup-node v6. Verify the hosted run on the next authorized release tag. See [verification](docs/verification/2026-12-20-standalone.md) and the [release procedure](docs/workflow.md#versioned-releases).
+The first [tracked release](CHANGELOG.md), v2.0.0, was published at d17fd7b and its downloaded HTML passed the offline Edge check. Website updates now accumulate under Unreleased until the next download milestone, v2.5.0. The local [milestone checks](docs/verification/2026-12-20-milestones.md) cover the new policy and offline build. The workflow uses Node 24 and checkout and setup-node v6. Verify the hosted run on the next authorized release tag. See [verification](docs/verification/2026-12-20-standalone.md) and the [release procedure](docs/workflow.md#versioned-releases).
 
 Checked Earn Income against the [shared UI guide](docs/TUHSRPG-UI.md) and linked it from AGENTS.md. See the [source review](docs/verification/2026-12-20-ui-schema.md).
 

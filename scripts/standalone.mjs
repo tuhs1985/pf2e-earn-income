@@ -4,13 +4,7 @@ import react from '@vitejs/plugin-react';
 
 const { version } = JSON.parse(await readFile('package.json', 'utf8'));
 const tag = `v${version}`;
-if (!/^v\d+\.\d+\.\d+$/.test(tag) || (process.argv[2] && process.argv[2] !== tag)) {
-  throw new Error(`Expected stable release tag ${tag}`);
-}
-const changelog = await readFile('CHANGELOG.md', 'utf8');
-const entries = changelog.split(/^## /m).filter(section => section.split(/\r?\n/, 1)[0] === version);
-const notes = entries[0]?.slice(version.length).trim();
-if (entries.length !== 1 || !notes) throw new Error(`Add one nonempty CHANGELOG.md entry for ${version}`);
+if (!/^v[\w.+-]+$/.test(tag)) throw new Error('Invalid standalone version');
 
 // Build the normal React entry as a classic script, without Pages or PWA resources.
 const [{ output }] = await build({
@@ -44,5 +38,4 @@ const html = `<!doctype html>
 const path = `releases/pf2e-earn-income-${tag}.html`;
 await mkdir('releases', { recursive: true });
 await writeFile(path, html);
-await writeFile(`releases/${tag}.md`, notes + '\n');
 console.log(path);

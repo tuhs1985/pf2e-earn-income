@@ -28,6 +28,10 @@ try {
   await page.getByRole('button', { name: 'Sheet row', exact: true }).click();
   assert.equal(await page.locator('.sheet-preview-value').first().innerText(), 'Earn Income');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.getByRole('button', { name: 'Edit columns' }).click();
+  await page.getByRole('button', { name: 'Add blank column' }).click();
+  await page.getByRole('button', { name: 'Use once' }).click();
+  assert.equal(await page.locator('.sheet-preview-value').last().textContent(), '');
   assert.deepEqual(errors, []);
   console.log('Verified standalone HTML offline', file.href);
 } finally {

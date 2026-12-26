@@ -2,6 +2,8 @@
 
 For UI work, consult the [shared TUHSRPG UI guide](docs/TUHSRPG-UI.md) alongside the applicable OpenSpec requirements.
 
+For Designer work, also follow the approved [shared Designer standard](docs/TUHSRPG-DESIGNER.md).
+
 ## Start and preserve
 
 Read [workflow](docs/workflow.md), [handoff](HANDOFF.md), and actual Git status before substantive work. Confirm checkout, branch, HEAD, dirty baseline and current OpenSpec change. Preserve independently owned changes and generated distribution data. Never stage, commit, push, merge, publish, archive, or delete historical work without authorization for that action.
@@ -22,7 +24,7 @@ Work inline; this repository is expected to need no helper agents. Request and r
 
 ## Production boundary
 
-Track every stable version in [CHANGELOG.md](CHANGELOG.md). Follow the [release procedure](docs/workflow.md#versioned-releases) and provide a tested standalone HTML file for every major and minor release.
+Update [Unreleased](CHANGELOG.md#unreleased) automatically alongside each user-facing change. Follow the [release procedure](docs/workflow.md#versioned-releases) once per website update. Use patch for fixes or changed data/content, minor for any feature (reset patch), and no bump for docs, housekeeping or unchanged data. Keep package and lockfile synchronized and record website versions beside their entries. Major changes require explicit approval. Consolidate notes and publish tested HTML only at X.0.0 or X.5.0 milestones with explicit release authorization. Keep Pages separate.
 
 This is an active GitHub Pages distribution workspace. `dist` and dependencies may exist. Developer docs, OpenSpec, role records and private evidence must stay outside `src`, `public`, production dependencies and deployment inputs. Deployment remains `gh-pages -d dist`. Do not modify the Crafting repo or create another Obsidian vault.
 

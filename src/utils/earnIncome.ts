@@ -2,7 +2,7 @@
 // ------------------------------------------------------------
 // This module converts the Earn Income table (CRB p.228) into
 // program‑friendly data, calculates payouts for any combination
-// of results, and formats a Discord‑ready summary string.
+// of results, and resolves checks and calendar periods.
 
 // ----- Types -------------------------------------------------
 export type Proficiency = "trained" | "expert" | "master" | "legendary";
@@ -166,10 +166,6 @@ export function getTodayDateString(today = new Date()): string {
     `${today.getDate()}`.padStart(2, "0");
 }
 
-function formatMMDD(date: Date): string {
-  return `${date.getMonth() + 1}`.padStart(2, "0") + "/" + `${date.getDate()}`.padStart(2, "0");
-}
-
 function parseLocalDate(dateStr: string, label = "end date"): Date {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
     throw new Error(`Enter a valid ${label}.`);
@@ -232,7 +228,7 @@ export function updatePeriod(previous: PeriodState, field: PeriodField, value: s
   return next;
 }
 
-function calculateStartDate(endDate: string, days: number): string {
+export function calculateStartDate(endDate: string, days: number): string {
   const end = parseLocalDate(endDate);
   const start = new Date(end);
   // Subtract calendar days, not 24-hour intervals, across daylight-saving changes.
@@ -240,53 +236,8 @@ function calculateStartDate(endDate: string, days: number): string {
   if (isNaN(start.getTime()) || start.getFullYear() < 1) {
     throw new Error("The downtime period extends beyond the supported date range.");
   }
-  return formatMMDD(start);
+  return getTodayDateString(start);
 }
-export function buildDiscordSummary(data: DiscordSummaryInput, checks?: IncomeCheck[]): string {
-  const dc = taskDC(data.taskLevel, data.dcAdjustment);
-  const dailyCounts = countsForDays(data.counts, data.days, data.applyOneResultToAllDays);
-  const money = copperToString(totalEarnings(data.taskLevel, data.proficiency, dailyCounts, data.hasExperiencedProfessional));
-  const { counts } = data;
-  const startDate = calculateStartDate(data.endDate, data.days);
-  const endDate = formatMMDD(parseLocalDate(data.endDate));
-
-  const adjustedFailures = counts.failure + (data.hasExperiencedProfessional ? counts.criticalFailure : 0);
-  const remainingCritFailures = data.hasExperiencedProfessional ? 0 : counts.criticalFailure;
-
-  // Conditionally include result counts only if greater than zero
-  const resultsArray = [];
-  if (counts.criticalSuccess > 0) {
-    resultsArray.push(`${counts.criticalSuccess} × Critical Successes`);
-  }
-  if (counts.success > 0) {
-    resultsArray.push(`${counts.success} × Successes`);
-  }
-  if (adjustedFailures > 0) {
-    resultsArray.push(`${adjustedFailures} × Failures`);
-  }
-  if (remainingCritFailures > 0) {
-    resultsArray.push(`${remainingCritFailures} × Critical Failures`);
-  }
-  const labelled = checks?.length
-    ? checkResultGroups(data, checks).map(group => `${group.count} × ${{ criticalSuccess: 'Critical Successes', success: 'Successes', failure: 'Failures', criticalFailure: 'Critical Failures' }[group.result]} (${group.assured ? 'Assurance' : 'Roll'} ${group.total})`)
-    : resultsArray;
-  const resultsText = labelled.length > 0 ? labelled.join(", ") : "None";
-  const rollsLink = data.rollsLink.trim().replace(/[\s<>]/g, char => encodeURIComponent(char));
-  const resultsLine = `**Results:** ${rollsLink ? `[${resultsText}](<${rollsLink}>)` : resultsText}`;
-
-  return [
-    `**Character:** ${data.character}`,
-    `**Days:** ${startDate} - ${endDate}`,
-    `**Skill Used:** ${data.skill}`,
-    `> *${data.description}*`,
-    `**Task Level Attempted:** ${capitalize(data.proficiency)} Level ${data.taskLevel}; **DC** ${dc}`,
-    resultsLine,
-    data.applyOneResultToAllDays ? `*One result applied to all ${data.days} downtime days*` : undefined,
-    `**Money Earned:** ${money}`,
-    data.hasExperiencedProfessional ? `*Experienced Professional applied*` : undefined,
-  ].filter(Boolean).join("\n");
-}
-function capitalize(s: string): string { return s.slice(0,1).toUpperCase() + s.slice(1); }
 
 export interface IncomeCheck {
   id: number;

@@ -7,13 +7,15 @@ import Downtime, { type WorkDraft } from "./Downtime";
 import Instructions from "./Instructions";
 import ManualCounts, { type ManualDraft } from "./ManualCounts";
 import SheetOutput from "./SheetOutput";
-import { profileKey, type CharacterProfile, type SkillDraft } from "./utils/characterProfiles";
+import { type CharacterProfile, type SkillDraft } from "./utils/characterProfiles";
 import {
-  assuranceTotal, buildDiscordSummary, checkCounts, difficultyOptions, newCheck, updatePeriod, withCheckDefaults,
+  assuranceTotal, checkCounts, difficultyOptions, newCheck, updatePeriod, withCheckDefaults,
   type DiscordSummaryInput, type IncomeCheck, type PeriodField, type PeriodState,
 } from "./utils/earnIncome";
-import { formatSheetRow } from "./utils/sheetOutput";
-import { loadSheetSettings, sheetSettingsDirty } from "./utils/sheetTemplates";
+import { snapshot, type Snapshot } from "./utils/sheetOutput";
+import { summary } from "./utils/outputDesign";
+import { useOutputDesign } from "./useOutputDesign";
+import Designer from "./Designer";
 
 function emptyPeriod(): PeriodState {
   return { startDate: "", days: "", endDate: "", edited: [], error: "" };
@@ -102,10 +104,8 @@ export default function App() {
   });
   const [rollsLink, setRollsLink] = useState("");
 
-  const [output, setOutput] = useState("");
-  const [sheetRow, setSheetRow] = useState("");
-  const [sheetSettings, setSheetSettings] = useState(() => loadSheetSettings());
-  const [sheetOwner, setSheetOwner] = useState("");
+  const [output, setOutput] = useState<Snapshot>();
+  const design = useOutputDesign(character);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
   const [showInstructions, setShowInstructions] = useState(false);
@@ -113,8 +113,7 @@ export default function App() {
   const generation = useRef(0);
   const clearResult = () => {
     generation.current++;
-    setOutput("");
-    setSheetRow("");
+    setOutput(undefined);
     setError("");
     setCopied(false);
   };
@@ -129,16 +128,8 @@ export default function App() {
     clearResult();
   };
 
-  const syncProfileSheet = (profile: CharacterProfile) => {
-    setSheetOwner(profileKey(profile.name));
-    setSheetSettings(loadSheetSettings(profile));
-  };
-
   const loadCharacter = (profile: CharacterProfile) => {
-    if (sheetSettingsDirty(sheetSettings) && !window.confirm("Discard unsaved sheet layout changes and load this character?")) {
-      return false;
-    }
-    syncProfileSheet(profile);
+    design.load(profile);
     setCharacter(profile.name);
     setCharacterLevel(profile.level === undefined ? "" : String(profile.level));
     setSkills(profile.skills.map(saved => ({ ...saved, modifier: String(saved.modifier) })));
@@ -186,10 +177,12 @@ export default function App() {
         safeInput.counts = checkCounts(effectiveChecks, safeInput.taskLevel, safeInput.days, safeInput.dcAdjustment);
         safeInput.applyOneResultToAllDays = false;
       }
-      const summary = buildDiscordSummary(safeInput, effectiveChecks);
-      setSheetRow(formatSheetRow(safeInput, effectiveChecks));
-      setOutput(summary);
-      navigator.clipboard?.writeText(summary).then(() => {
+      const result = snapshot(safeInput, effectiveChecks);
+      setOutput(result);
+      design.setMode("summary");
+      const text = summary(result, design.applied.summary, design.plain);
+      if (!text) return;
+      navigator.clipboard?.writeText(text).then(() => {
         if (generation.current !== current) return;
         setCopied(true);
         setTimeout(() => {
@@ -203,10 +196,41 @@ export default function App() {
     }
   };
 
+  const renderHeader = (exit?: () => void) => (
+    <div className="workspace-header">
+      <div className="header-container" style={{ position: "relative" }}>
+        {!isStandalone && <ReturnButton />}
+        <h1 style={{ textAlign: "center", margin: 0 }}>PF2e Earn Income Generator</h1>
+      </div>
+      <div className="instructions-container">
+        <button
+          type="button"
+          className="instructions-toggle"
+          onClick={() => setShowInstructions((v) => !v)}
+          aria-expanded={showInstructions}
+          aria-controls="instructions-content"
+        >
+          {showInstructions ? "Hide Instructions" : "Show Instructions"}
+        </button>
+        {showInstructions && <Instructions />}
+      </div>
+      <nav className="design-bar modes" aria-label="Workspace">
+        <button type="button" aria-pressed={!exit} onClick={exit}>Earn Income</button>
+        <button type="button" aria-pressed={!!exit} onClick={() => {
+          if (exit) return;
+          generation.current++;
+          setCopied(false);
+          design.open(design.mode);
+        }}>Designer</button>
+      </nav>
+    </div>
+  );
+
   return (
     <div className="app-container">
       <div className="inner-container">
-        <form
+        {design.editor && <Designer design={design} initial={design.editor} renderHeader={renderHeader} />}
+        <form hidden={!!design.editor}
           className="income-workspace"
           onSubmit={e => {
             e.preventDefault();
@@ -214,25 +238,7 @@ export default function App() {
           }}
           autoComplete="off"
         >
-          <div className="workspace-header">
-            <div className="header-container" style={{ position: "relative" }}>
-              {!isStandalone && <ReturnButton />}
-              <h1 style={{ textAlign: "center", margin: 0 }}>PF2e Earn Income Generator</h1>
-            </div>
-            <div className="instructions-container">
-              <button
-                type="button"
-                className="instructions-toggle"
-                onClick={() => setShowInstructions((v) => !v)}
-                aria-expanded={showInstructions}
-                aria-controls="instructions-content"
-              >
-                {showInstructions ? "Hide Instructions" : "Show Instructions"}
-              </button>
-              {showInstructions && <Instructions />}
-            </div>
-          </div>
-
+          {!design.editor && renderHeader()}
           <section className="income-input-pane" aria-label="Earn Income inputs">
             <div className="form-card">
               <fieldset className="form-section">
@@ -265,8 +271,8 @@ export default function App() {
                   name={character}
                   skills={skills}
                   selectedSkill={selectedSkill}
-                  sheetSettings={sheetSettings}
-                  onSave={syncProfileSheet}
+                  design={design}
+                  onSave={design.load}
                   onLoad={loadCharacter}
                 />
                 <CharacterSkills
@@ -352,14 +358,7 @@ export default function App() {
             )}
 
             {output && (
-              <SheetOutput
-                summary={output}
-                row={sheetRow}
-                character={character}
-                owner={sheetOwner}
-                settings={sheetSettings}
-                onChange={setSheetSettings}
-              />
+              <SheetOutput values={output} design={design} />
             )}
 
             <footer className="footer">

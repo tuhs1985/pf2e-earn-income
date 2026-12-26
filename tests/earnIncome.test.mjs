@@ -1,16 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import ts from 'typescript';
-
-// Load the actual utility without writing compiled files or changing dist.
-const source = readFileSync(new URL('../src/utils/earnIncome.ts', import.meta.url), 'utf8');
-const { outputText } = ts.transpileModule(source, {
-  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
-});
-const { totalEarnings, buildDiscordSummary, getTodayDateString, updatePeriod, resolveCheck, checkCounts, newCheck } = await import(
-  `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`
-);
+import { loadUtility } from './loadUtility.mjs';
+const {totalEarnings, getTodayDateString, updatePeriod, resolveCheck, checkCounts, newCheck} = loadUtility('earnIncome');
+const {buildDiscordSummary} = loadUtility('sheetOutput');
 const empty = { criticalSuccess: 0, success: 0, failure: 0, criticalFailure: 0 };
 const input = (counts, overrides = {}) => ({
   character: 'Test', endDate: '2026-09-12', days: 7, skill: 'Lore',

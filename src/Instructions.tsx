@@ -5,7 +5,7 @@ export default function Instructions() {
       <details>
         <summary>Character &amp; saves</summary>
         <p>Enter a character name and level, then add skills with their modifiers and proficiency. Skill Used selects the skill for this job. Enable Experienced Professional only when it applies.</p>
-        <p>Save keeps character skills and sheet templates in this browser. Load restores them; Export and Import transfer backups between devices. Confirm before replacing a matching name. Work entries and rolls are not saved.</p>
+        <p>Save keeps character skills and both sets of templates in this browser. Load restores them; Export and Import transfer backups between devices. Confirm before replacing a matching name. Work entries and rolls are not saved.</p>
       </details>
       <details>
         <summary>Downtime &amp; difficulty</summary>
@@ -20,14 +20,16 @@ export default function Instructions() {
       </details>
       <details>
         <summary>Summary &amp; sheet row</summary>
-        <p>Generate Summary displays Discord Markdown and attempts to copy it. An optional Discord rolls link makes the Results text clickable. Switch to Sheet row to copy tab-separated cells, with or without headers.</p>
+        <p>Generate Summary displays and copies your chosen format when clipboard access is available. Discord Markdown is the default. An optional Discord rolls link makes the Results text clickable. Switch to Sheet row to copy tab-separated cells, with or without headers.</p>
         <p>Date is the end date; Income is total gp. DC Mod shows the difficulty name, stays blank at the default, or shows the combined adjustment when a manual value is entered. Optional DC Adjustment always shows the number. Roll Result is blank when there is no single check total.</p>
       </details>
       <details>
-        <summary>Sheet columns &amp; templates</summary>
-        <p>Edit columns to show, hide, rename, reorder, add blank cells, or make numeric values negative. Optional columns start hidden.</p>
-        <p>Save a character first to keep up to ten templates. New starts from the current layout; enter a name and use Save. Switching templates warns about unsaved edits. Default cannot be deleted.</p>
-        <p>Export layout and Import layout transfer one layout. Import changes the preview until Save is used. Character backups include all templates and the active selection.</p>
+        <summary>Designer &amp; templates</summary>
+        <p>Open Designer before or after a calculation. Choose Summary or Sheet and edit the sample values to test the result. The sample stays separate from your work.</p>
+        <p>Use the checkbox to show a line or column and the grip or arrows to move it. Dragging near the edge scrolls the editor. Escape cancels the move. Select a name or Edit to change its label and values. Add value joins another field or literal text. Set a separator such as “ — ” and use prefixes or suffixes for optional punctuation.</p>
+        <p>Summary offers a formatted preview, Discord Markdown and plain text. Sheet supports blank columns and Negative for single numeric fields. Income is numeric gp.</p>
+        <p>Use once applies a temporary layout. To keep it, save a character first, then use Duplicate and enter a name. Save template stores the design and stays in Designer. Save and use also selects it and returns to Earn Income. Each character has up to ten templates per format including Default. Reset restores the starter in the editor. Undo reverses recent edits.</p>
+        <p>Files offers Export layout and Import layout to share one design including literal text or open one for review. Character backups include saved designs and active selections.</p>
       </details>
     </div>
   );

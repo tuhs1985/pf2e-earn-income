@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { buffer } from 'node:stream/consumers';
 import { test } from 'node:test';
-import { button, openPage, setup, sheet } from './fixtures.mjs';
+import { button, openPage, setup, sheet, renameBlock } from './fixtures.mjs';
 
 async function loadCharacter(page) {
   await button(page, 'Load');
@@ -10,7 +10,7 @@ async function loadCharacter(page) {
 
 async function overwrite(page, confirm) {
   let prompt;
-  page.once('dialog', async dialog => {
+  page.once('dialog', async (dialog) => {
     prompt = dialog.message();
     if (confirm) await dialog.accept();
     else await dialog.dismiss();
@@ -19,7 +19,7 @@ async function overwrite(page, confirm) {
   assert.match(prompt, /Overwrite saved character: Example/);
 }
 
-test('multi-skill saves respect overwrite and round-trip with the active sheet template', async t => {
+test('multi-skill saves respect overwrite and round-trip with the active sheet template', async (t) => {
   const page = await setup(t);
   const level = page.getByLabel('Level', { exact: true });
   await level.fill('12');
@@ -35,11 +35,11 @@ test('multi-skill saves respect overwrite and round-trip with the active sheet t
   await overwrite(page, true);
 
   const output = await sheet(page);
-  await button(output, 'New');
-  await page.getByLabel('New template name').fill('Campaign');
   await button(output, 'Edit columns');
-  await page.getByLabel('Header 0', { exact: true }).fill('Job');
-  await button(output, 'Save');
+  await button(page, 'Duplicate template');
+  await page.getByLabel('New template name').fill('Campaign');
+  await renameBlock(page, '0', 'Job');
+  await button(page, 'Save and use');
 
   async function verifySavedCharacter(view) {
     await loadCharacter(view);
@@ -67,20 +67,26 @@ test('multi-skill saves respect overwrite and round-trip with the active sheet t
   const data = await buffer(await backup.createReadStream());
   const other = await openPage(t, 375);
   await other.getByLabel('Import character backup').setInputFiles({
-    name: backup.suggestedFilename(), mimeType: 'application/json', buffer: data
+    name: backup.suggestedFilename(),
+    mimeType: 'application/json',
+    buffer: data,
   });
   await other.getByText(/Imported 1 character/).waitFor();
   await verifySavedCharacter(other);
 });
 
-test('each pair of dates and days works across Eastern daylight saving and resets cleanly', async t => {
+test('each pair of dates and days works across Eastern daylight saving and resets cleanly', async (t) => {
   const page = await openPage(t, 375);
   const start = page.getByLabel('Start Date');
   const days = page.getByLabel('Days', { exact: true });
   const end = page.getByLabel('End Date');
-  const values = () => Promise.all([start, days, end].map(field => field.inputValue()));
+  const values = () => Promise.all([start, days, end].map((field) => field.inputValue()));
   assert.deepEqual(await values(), ['', '', '']);
-  for (const [first, second] of [[start, days], [days, end], [start, end]]) {
+  for (const [first, second] of [
+    [start, days],
+    [days, end],
+    [start, end],
+  ]) {
     for (const field of [first, second]) {
       await field.fill(field === start ? '2026-03-07' : field === end ? '2026-03-09' : '3');
     }
@@ -95,21 +101,21 @@ test('each pair of dates and days works across Eastern daylight saving and reset
   assert.deepEqual(await values(), ['2026-11-01', '3', '2026-11-03']);
 });
 
-test('resizing retains drafts, sheet edits and separate pane scrolling', async t => {
+test('resizing retains drafts, sheet edits and separate pane scrolling', async (t) => {
   const page = await setup(t);
   const description = 'Downtime job '.repeat(50).trim();
-  await page.getByRole('textbox', { name: 'Description', exact: true }).fill(description);
+  await page.getByLabel('Description', { exact: true }).fill(description);
   const output = await sheet(page);
   await button(output, 'Edit columns');
-  const header = page.getByLabel('Header 0', { exact: true });
-  await header.fill('Unsaved title');
-  const saved = () => page.evaluate(() => localStorage.getItem('pf2e-earn-income.characters.v1'));
+  await renameBlock(page, '0', 'Unsaved title');
+  const header = page.getByRole('button', { name: 'Edit name Unsaved title', exact: true });
+  const saved = () => page.evaluate(() => localStorage.getItem('pf2e-earn-income.characters.v2'));
   const original = await saved();
   assert.ok(original);
   for (const width of [860, 375, 830, 829, 1280, 320, 860]) {
     await page.setViewportSize({ width, height: 560 });
     const layout = await page.evaluate(() => {
-      const [left, right] = document.querySelectorAll('.income-workspace > section');
+      const [left, right] = document.querySelectorAll('.designer > section');
       const scroll = () => [left.scrollTop, right.scrollTop, window.scrollY];
       window.scrollTo(0, 0);
       left.scrollTop = right.scrollTop = 0;
@@ -117,28 +123,42 @@ test('resizing retains drafts, sheet edits and separate pane scrolling', async t
       const afterLeft = scroll();
       right.scrollTop = 60;
       return {
-        afterLeft, afterRight: scroll(),
+        afterLeft,
+        afterRight: scroll(),
         pageScroll: document.documentElement.scrollHeight > innerHeight,
-        overflow: [document.documentElement, left, right].some(el => el.scrollWidth > el.clientWidth)
+        overflow: [document.documentElement, left, right].some((el) => el.scrollWidth > el.clientWidth),
       };
     });
     const wide = width >= 830;
-    assert.deepEqual(layout, {
-      afterLeft: wide ? [40, 0, 0] : [0, 0, 0],
-      afterRight: wide ? [40, 60, 0] : [0, 0, 0],
-      pageScroll: !wide, overflow: false
-    }, String(width));
-    assert.equal(await page.getByRole('textbox', { name: 'Description', exact: true }).inputValue(), description);
-    assert.equal(await page.getByLabel('d20 face').inputValue(), '10');
-    assert.equal(await output.getByRole('button', { name: 'Sheet row', exact: true }).getAttribute('aria-pressed'), 'true');
-    assert.equal(await header.inputValue(), 'Unsaved title');
-    assert.equal(await page.locator('.sheet-preview-label').first().innerText(), 'Unsaved title');
-    assert.equal(await page.locator('.sheet-preview-value').first().innerText(), 'Earn Income');
+    assert.deepEqual(
+      layout,
+      {
+        afterLeft: wide ? [40, 0, 0] : [0, 0, 0],
+        afterRight: wide ? [40, 60, 0] : [0, 0, 0],
+        pageScroll: !wide,
+        overflow: false,
+      },
+      String(width),
+    );
+    assert.equal(await page.locator('form textarea').inputValue(), description);
+    assert.equal(
+      await page.getByRole('button', { name: 'Sheet', exact: true }).getAttribute('aria-pressed'),
+      'true',
+    );
+    assert.equal(await header.innerText(), 'Unsaved title');
+    assert.equal(await page.locator('.designer .sheet-preview-label').first().innerText(), 'Unsaved title');
+    assert.equal(await page.locator('.designer .sheet-preview-value').first().innerText(), 'Earn Income');
     assert.equal(await saved(), original);
   }
+  await button(page, 'Use once');
+  assert.equal(await page.getByLabel('d20 face').inputValue(), '10');
+  assert.equal(
+    await page.getByRole('textbox', { name: 'Description', exact: true }).inputValue(),
+    description,
+  );
 });
 
-test('instructions are keyboard accessible above both panes', async t => {
+test('instructions are keyboard accessible above both panes', async (t) => {
   const page = await openPage(t);
   const toggle = page.locator('.instructions-toggle');
   const details = page.locator('#instructions-content details');
@@ -147,8 +167,11 @@ test('instructions are keyboard accessible above both panes', async t => {
     await toggle.press('Enter');
     assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
     assert.deepEqual(await details.locator('summary').allTextContents(), [
-      'Character & saves', 'Downtime & difficulty', 'Checks & manual results',
-      'Summary & sheet row', 'Sheet columns & templates'
+      'Character & saves',
+      'Downtime & difficulty',
+      'Checks & manual results',
+      'Summary & sheet row',
+      'Designer & templates',
     ]);
     await page.keyboard.press('Tab');
     await page.keyboard.press('Space');
@@ -166,7 +189,7 @@ test('instructions are keyboard accessible above both panes', async t => {
   }
 });
 
-test('downtime adjustments affect the DC while earnings follow task level', async t => {
+test('downtime adjustments affect the DC while earnings follow task level', async (t) => {
   const page = await setup(t);
   await page.getByLabel('Days', { exact: true }).fill('3');
   await page.getByLabel('Task Level').fill('3');
@@ -184,7 +207,7 @@ test('downtime adjustments affect the DC while earnings follow task level', asyn
   assert.match(await page.locator('pre').innerText(), /3 × Failures \(Roll 19\)[\s\S]*2 sp, 4 cp/);
 });
 
-test('manual counts validate totals and preserve both drafts across mode changes', async t => {
+test('manual counts validate totals and preserve both drafts across mode changes', async (t) => {
   const page = await setup(t, 375);
   const successes = page.getByLabel('Successes', { exact: true });
   const apply = page.getByLabel('Apply one result to all downtime days');
@@ -196,7 +219,10 @@ test('manual counts validate totals and preserve both drafts across mode changes
   await apply.check();
   assert.equal(await page.getByRole('alert').count(), 0);
   await button(page, 'Generate Summary');
-  assert.match(await page.locator('pre').innerText(), /One result applied to all 3 downtime days[\s\S]*1 sp, 5 cp/);
+  assert.match(
+    await page.locator('pre').innerText(),
+    /One result applied to all 3 downtime days[\s\S]*1 sp, 5 cp/,
+  );
   await button(page, 'Check List');
   assert.equal(await page.locator('pre').count(), 0);
   assert.equal(await page.getByLabel('d20 face').inputValue(), '10');
@@ -208,12 +234,14 @@ test('manual counts validate totals and preserve both drafts across mode changes
   assert.match(await page.getByRole('alert').innerText(), /exactly one result field/);
 });
 
-test('failed storage writes keep the saved character and the current draft intact', async t => {
+test('failed storage writes keep the saved character and the current draft intact', async (t) => {
   const page = await setup(t);
   const level = page.getByLabel('Level', { exact: true });
   await level.fill('7');
   await page.evaluate(() => {
-    Storage.prototype.setItem = () => { throw new Error('Storage is full'); };
+    Storage.prototype.setItem = () => {
+      throw new Error('Storage is full');
+    };
   });
   await overwrite(page, true);
   await page.getByText('Storage is full').waitFor();
@@ -221,5 +249,5 @@ test('failed storage writes keep the saved character and the current draft intac
   await loadCharacter(page);
   assert.equal(await level.inputValue(), '');
   await page.getByLabel('Character Name').click();
-  assert.ok(await page.getByLabel('Character Name').evaluate(field => field === document.activeElement));
+  assert.ok(await page.getByLabel('Character Name').evaluate((field) => field === document.activeElement));
 });

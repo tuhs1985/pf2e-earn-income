@@ -4,7 +4,7 @@ import { loadUtility } from './loadUtility.mjs';
 
 const { readProfiles, writeProfiles, persistSheetSettings } = loadUtility('characterStorage');
 const { loadSheetSettings, savedSheetSettings } = loadUtility('sheetTemplates');
-const key = 'pf2e-earn-income.characters.v1';
+const key = 'pf2e-earn-income.characters.v2';
 const alice = {
   name: 'Alice', selectedSkill: 0,
   skills: [{ name: 'Lore', modifier: 12, proficiency: 'expert', experienced: false }]
@@ -14,7 +14,7 @@ const bob = { ...alice, name: 'Bob', level: 4 };
 function memory(initial = null) {
   let text = initial;
   return {
-    getItem(name) { assert.equal(name, key); return text; },
+    getItem(name) { if(name.endsWith('.v1')) return null; assert.equal(name, key); return text; },
     setItem(name, next) { assert.equal(name, key); text = next; }
   };
 }
@@ -67,4 +67,18 @@ test('template updates use the fresh profile, preserve unrelated fields and reje
   writeProfiles([bob], storage);
   assert.throws(() => persistSheetSettings(update, storage), /Save this character first/);
   assert.deepEqual(readProfiles(storage), [bob]);
+});
+test('v1 browser profiles stay intact after writing a designer backup',()=>{
+  const old='pf2e-earn-income.characters.v1';
+  const legacy=JSON.stringify({app:'pf2e-earn-income',version:1,characters:[alice]});
+  const values=new Map([[old,legacy]]);
+  const storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+  const [saved]=readProfiles(storage);
+  assert.equal(values.size,1);
+  const designs=loadUtility('designLibrary').libraryFor(saved);
+  writeProfiles([{...saved,designs}],storage);
+  assert.deepEqual(readProfiles(storage),[{...saved,designs}]);
+  assert.equal(values.get(old),legacy);
+  writeProfiles([],storage);
+  assert.deepEqual(readProfiles(storage),[]);
 });

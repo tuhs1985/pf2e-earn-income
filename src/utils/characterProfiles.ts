@@ -1,3 +1,4 @@
+import { validateLibrary, type Library } from './designLibrary';
 import { parseSkillModifier } from './earnIncome';
 import type { Proficiency } from './earnIncome';
 import { validateSheetLayout, type SheetLayout } from './sheetLayout';
@@ -5,7 +6,7 @@ import { loadSheetSettings, type SheetSettings, type SheetTemplate } from './she
 
 export type CharacterSkill = { name: string; modifier: number | string; proficiency: Proficiency; experienced: boolean };
 export type CharacterProfile = { name: string; level?: number; skills: CharacterSkill[]; selectedSkill: number;
-  sheetLayout?: SheetLayout; sheetTemplates?: SheetTemplate[]; activeSheetTemplate?: string };
+  designs?: Library; sheetLayout?: SheetLayout; sheetTemplates?: SheetTemplate[]; activeSheetTemplate?: string };
 export type SkillDraft = Omit<CharacterSkill, 'modifier'> & { modifier: string };
 export const profileKey = (name: string) => name.trim().toLowerCase();
 const maxBytes = 1024 * 1024;
@@ -37,6 +38,7 @@ export function validateProfile(value: unknown): CharacterProfile {
     if (typeof value.level !== 'number' || !Number.isInteger(value.level) || value.level < 1 || value.level > 20) throw new Error('Enter a character level from 1 to 20.');
     profile.level = value.level;
   }
+  if (value.designs !== undefined) profile.designs = validateLibrary(value.designs);
   if (value.sheetLayout !== undefined) profile.sheetLayout = validateSheetLayout(value.sheetLayout);
   if (value.sheetTemplates !== undefined) {
     if (typeof value.activeSheetTemplate !== 'string') throw new Error('Select a saved sheet template.');
@@ -65,8 +67,8 @@ export function parseProfiles(text: string): CharacterProfile[] {
   if (new TextEncoder().encode(text).length > maxBytes) throw new Error('This backup is too large (maximum 1 MB).');
   let data: unknown;
   try { data = JSON.parse(text); } catch { throw new Error('Choose a valid JSON character backup exported by Earn Income.'); }
-  if (!isRecord(data) || data.app !== 'pf2e-earn-income' || data.version !== 1 || !Array.isArray(data.characters) || data.characters.length > 1000) {
-    throw new Error('Choose a character backup exported by Earn Income (version 1).');
+  if (!isRecord(data) || data.app !== 'pf2e-earn-income' || (data.version !== 1 && data.version !== 2) || !Array.isArray(data.characters) || data.characters.length > 1000) {
+    throw new Error('Choose a character backup exported by Earn Income.');
   }
   const profiles = data.characters.map(validateProfile);
   if (new Set(profiles.map(p => profileKey(p.name))).size !== profiles.length) throw new Error('The backup contains duplicate character names.');
@@ -74,7 +76,7 @@ export function parseProfiles(text: string): CharacterProfile[] {
 }
 
 export function serializeProfiles(characters: CharacterProfile[]): string {
-  const text = JSON.stringify({ app: 'pf2e-earn-income', version: 1, characters: characters.map(validateProfile) }, null, 2);
+  const text = JSON.stringify({ app: 'pf2e-earn-income', version: characters.some(p=>p.designs) ? 2 : 1, characters: characters.map(validateProfile) });
   parseProfiles(text); // Enforce the same size and duplicate limits on saves and merged imports.
   return text;
 }
