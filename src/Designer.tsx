@@ -2,16 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import BlockList from './BlockEditor';
 import DesignPreview, { type Format } from './DesignPreview';
 import type { OutputDesign } from './useOutputDesign';
-import {
-  exportLayout,
-  importLayout,
-  saveTemplate,
-  selected,
-  validateDesign,
-  type Collection,
-} from './utils/designLibrary';
+import { saveTemplate, selected, validateDesign, type Collection } from './utils/designLibrary';
 import { starter, type Kind, type Layout } from './utils/outputDesign';
 import useInteractionNotice from './useInteractionNotice';
+import LayoutFiles from './LayoutFiles';
 import './Designer.css';
 
 function draft(c: Collection, layout = selected(c)) {
@@ -37,17 +31,22 @@ export default function Designer({
 }: {
   design: OutputDesign;
   initial: Kind;
-  renderHeader: (exit: () => void) => React.ReactNode;
+  renderHeader: (exit: () => void, picker: React.ReactNode) => React.ReactNode;
 }) {
   const [kind, choose] = useState(initial);
   const [format, setFormat] = useState<Format>(design.plain ? 'Plain text' : 'Preview');
-  const [drafts, set] = useState(() => ({
-    summary: draft(design.library.summary, design.applied.summary),
-    sheet: draft(design.library.sheet, design.applied.sheet),
-  }));
+  const [drafts, set] = useState(() => {
+    const next = {
+      summary: draft(design.library.summary, design.applied.summary),
+      sheet: draft(design.library.sheet, design.applied.sheet),
+    };
+    if (design.imported) {
+      const { kind, layout } = design.imported;
+      next[kind] = { ...next[kind], layout, custom: true, history: [next[kind].layout] };
+    }
+    return next;
+  });
   const [notice, tell] = useInteractionNotice();
-  const [filesOpen, setFilesOpen] = useState(false);
-  const file = useRef<HTMLInputElement>(null);
   const preview = useRef<HTMLElement>(null);
   const d = drafts[kind],
     library = design.library[kind],
@@ -100,37 +99,41 @@ export default function Designer({
     update(draft(next));
     tell('Deleted template.');
   }
-  function download() {
-    const url = URL.createObjectURL(new Blob([exportLayout(d.layout, kind)], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'earn-income-' + kind + '.json';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-    tell('Layout download requested.');
-  }
-  async function load(input: HTMLInputElement) {
-    const item = input.files?.[0];
-    if (!item) return;
-    input.value = '';
-    if (item.size > 100000) {
-      tell('Layout exceeds 100 KB.');
-      return;
-    }
-    try {
-      const layout = importLayout(await item.text(), kind);
-      if (discard(d)) {
-        change(layout);
-        tell('Imported for preview. Save to keep it.');
-      }
-    } catch {
-      tell('Invalid ' + kind + ' layout. Check the file type, version and fields.');
-    }
-  }
 
   return (
     <div className="income-workspace designer">
-      {renderHeader(exit)}
+      {renderHeader(
+        exit,
+        <>
+          {' '}
+          <select
+            aria-label="Design template"
+            value={d.custom ? '' : d.name}
+            onChange={(e) => {
+              if (discard(d)) update(draft({ ...library, active: e.target.value }));
+            }}
+          >
+            {d.custom && (
+              <option value="" disabled>
+                Custom
+              </option>
+            )}
+            {library.templates.map((t) => (
+              <option key={t.name}>{t.name}</option>
+            ))}
+          </select>
+          <LayoutFiles
+            kind={kind}
+            layout={d.layout}
+            onImport={(layout) => {
+              if (discard(d)) {
+                change(layout);
+                tell('Imported for preview. Save to keep it.');
+              }
+            }}
+          />
+        </>,
+      )}
       <section className="income-input-pane" key={kind} aria-label="Layout editor">
         <div className="design-card">
           <div className="design-bar design-title">
@@ -144,38 +147,12 @@ export default function Designer({
             >
               Undo
             </button>
-            <button type="button" onClick={() => change(starter(kind))}>
-              Reset
-            </button>
             <button type="button" className="jump" onClick={() => preview.current?.scrollIntoView()}>
               Preview ↓
             </button>
           </div>
-          <div className="design-bar template-choice">
-            {(['summary', 'sheet'] as const).map((k) => (
-              <button type="button" key={k} aria-pressed={kind === k} onClick={() => choose(k)}>
-                {k === 'sheet' ? 'Sheet' : 'Summary'}
-              </button>
-            ))}
-            <select
-              aria-label="Design template"
-              value={d.custom ? '' : d.name}
-              onChange={(e) => {
-                if (discard(d)) update(draft({ ...library, active: e.target.value }));
-              }}
-            >
-              {d.custom && (
-                <option value="" disabled>
-                  Custom
-                </option>
-              )}
-              {library.templates.map((t) => (
-                <option key={t.name}>{t.name}</option>
-              ))}
-            </select>
-          </div>
-          <p className="design-in-use">In use: {design.inUse[kind]}</p>
           <div className="design-bar template-tools">
+            <small className="design-in-use">In use: {design.inUse[kind]}</small>
             <button
               type="button"
               disabled={d.creating || library.templates.length >= 10}
@@ -191,30 +168,6 @@ export default function Designer({
             >
               Delete
             </button>
-            <button
-              type="button"
-              aria-expanded={filesOpen}
-              aria-controls="design-files"
-              onClick={() => setFilesOpen((v) => !v)}
-            >
-              Files
-            </button>
-          </div>
-          <div id="design-files" className="design-bar file-actions" hidden={!filesOpen}>
-            <button type="button" onClick={() => attempt(download)}>
-              Export layout
-            </button>
-            <button type="button" onClick={() => file.current?.click()}>
-              Import layout
-            </button>
-            <input
-              hidden
-              type="file"
-              accept=".json"
-              aria-label="Layout file"
-              ref={file}
-              onChange={(e) => load(e.currentTarget)}
-            />
           </div>
           {d.creating && (
             <div className="design-bar">
@@ -230,19 +183,13 @@ export default function Designer({
               </button>
             </div>
           )}
-          <div className="design-bar design-primary">
-            <button type="button" onClick={() => attempt(() => save())}>
-              Save template
-            </button>
-            <button type="button" onClick={() => attempt(() => save(true))}>
-              Save and use
-            </button>
-            <button type="button" onClick={() => attempt(apply)}>
-              Use once
-            </button>
+          <div className="design-bar template-choice">
+            {(['summary', 'sheet'] as const).map((k) => (
+              <button type="button" key={k} aria-pressed={kind === k} onClick={() => choose(k)}>
+                {k === 'sheet' ? 'Sheet' : 'Summary'}
+              </button>
+            ))}
           </div>
-          {notice && <div role="status">{notice}</div>}
-
           <fieldset className="form-section block-list">
             <legend>
               {kind === 'sheet' ? 'Columns' : 'Summary blocks'}
@@ -250,6 +197,26 @@ export default function Designer({
             </legend>
             <BlockList kind={kind} layout={d.layout} change={change} />
           </fieldset>
+          <div className="design-finish">
+            <div className="design-bar">
+              <small>{dirty(d) ? 'Unsaved changes' : d.name}</small>
+              <button type="button" onClick={() => change(starter(kind))}>
+                Reset
+              </button>
+              <button type="button" onClick={() => attempt(apply)}>
+                Use once
+              </button>
+            </div>
+            <div className="design-bar design-primary">
+              <button type="button" onClick={() => attempt(() => save())}>
+                Save template
+              </button>
+              <button type="button" onClick={() => attempt(() => save(true))}>
+                Save and use
+              </button>
+            </div>
+            {notice && <div role="status">{notice}</div>}
+          </div>
         </div>
       </section>
       <section className="income-results-pane" ref={preview} aria-label="Live preview">

@@ -20,13 +20,9 @@ export function SheetPreview({ cells }: Pick<ReturnType<typeof sheet>, 'cells'>)
 export default function SheetOutput({ values, design }: { values: Snapshot; design: OutputDesign }) {
   const { mode, setMode, applied, plain, setPlain } = design;
   const [notice, setNotice] = useInteractionNotice();
-  const collection = design.library[mode];
   const isSheet = mode === 'sheet';
   const data = sheet(values, applied.sheet);
   const text = summary(values, applied.summary, plain);
-  const custom =
-    JSON.stringify(applied[mode]) !==
-    JSON.stringify(collection.templates.find((t) => t.name === collection.active)?.layout);
   async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value);
@@ -49,26 +45,6 @@ export default function SheetOutput({ values, design }: { values: Snapshot; desi
         </button>
       </div>
       <div className="design-bar">
-        <select
-          aria-label={isSheet ? 'Sheet template' : 'Summary template'}
-          value={custom ? '' : collection.active}
-          onChange={(e) => {
-            try {
-              design.select(mode, e.target.value);
-            } catch {
-              setNotice('Load this character again before switching templates.');
-            }
-          }}
-        >
-          {custom && (
-            <option value="" disabled>
-              Custom
-            </option>
-          )}
-          {collection.templates.map((t) => (
-            <option key={t.name}>{t.name}</option>
-          ))}
-        </select>
         {!isSheet && (
           <select
             aria-label="Summary format"

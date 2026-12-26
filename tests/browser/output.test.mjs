@@ -23,7 +23,7 @@ test('switching a stale template cannot undo an import, and Load recovers', asyn
   const selector = page.getByLabel('Sheet template', { exact: true });
   await selector.selectOption('Default');
   assert.deepEqual(await read(), backup);
-  await output.getByText(/load.*again/i).waitFor();
+  await page.getByText(/load.*again/i).waitFor();
   await button(output, 'Edit columns');
   await button(page, 'Save template');
   assert.deepEqual(await read(), backup);

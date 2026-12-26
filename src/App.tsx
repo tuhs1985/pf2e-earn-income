@@ -16,6 +16,7 @@ import { snapshot, type Snapshot } from "./utils/sheetOutput";
 import { summary } from "./utils/outputDesign";
 import { useOutputDesign } from "./useOutputDesign";
 import Designer from "./Designer";
+import LayoutFiles from "./LayoutFiles";
 
 function emptyPeriod(): PeriodState {
   return { startDate: "", days: "", endDate: "", edited: [], error: "" };
@@ -196,7 +197,7 @@ export default function App() {
     }
   };
 
-  const renderHeader = (exit?: () => void) => (
+  const renderHeader = (exit?: () => void, picker?: React.ReactNode) => (
     <div className="workspace-header">
       <div className="header-container" style={{ position: "relative" }}>
         {!isStandalone && <ReturnButton />}
@@ -222,6 +223,14 @@ export default function App() {
           setCopied(false);
           design.open(design.mode);
         }}>Designer</button>
+        {picker ?? <>
+          <select aria-label={design.mode==='sheet'?'Sheet template':'Summary template'} value={design.inUse[design.mode]}
+            onChange={e=>{try{design.select(design.mode,e.target.value);}catch(e){setError((e as Error).message);}}}>
+            {design.inUse[design.mode]==='Temporary layout'&&<option disabled>Temporary layout</option>}
+            {design.library[design.mode].templates.map(t=><option key={t.name}>{t.name}</option>)}
+          </select>
+          <LayoutFiles kind={design.mode} layout={design.applied[design.mode]} onImport={layout=>design.stageLayout(design.mode,layout)}/>
+        </>}
       </nav>
     </div>
   );

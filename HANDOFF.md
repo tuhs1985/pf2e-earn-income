@@ -1,3 +1,7 @@
+# Publication paused - 2026-12-26
+
+Draft PR #4 contains the initial 2.1.0 Designer and release-policy update. Robert caught incorrect template chooser placement before merge. Corrected to the Game Summary/Crafting header arrangement, with Files in the shared navigation, template tools above output tabs and save actions below rows. Publication remains paused for review. Latest standalone is releases/designer-header-fix-1226/pf2e-earn-income-v2.1.0.html. No deployment.
+
 # Publication checkpoint - 2026-12-26
 
 Prepared website version 2.1.0 on codex/output-designer for the authorized commit, push and deployment. Includes the verified Designer revision 1 and pending release-policy harmonization. Publication uses a pull request into protected main. Version and lockfile match. Next download milestone is 2.5.0. See [Designer verification](docs/verification/2026-12-26-shared-designer.md) and [release policy verification](docs/verification/2026-12-20-milestones.md). Both OpenSpec changes are complete and remain unarchived.

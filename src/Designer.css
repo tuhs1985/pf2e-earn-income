@@ -453,3 +453,72 @@
     --action-height: 34px;
   }
 }
+/* Game Summary keeps the chooser and Files in the shared navigation. */
+.workspace-header .modes {
+  display: grid;
+  grid-template-columns: 9rem 9rem minmax(0, 1fr) auto;
+  align-items: center;
+}
+.workspace-header .modes > select {
+  height: 38px;
+}
+.workspace-header .modes > button[aria-haspopup='dialog'] {
+  min-width: 54px;
+}
+.layout-files {
+  color: #eee;
+  background: #262626;
+  border: 1px solid #555;
+  border-radius: 0.85rem;
+  padding: 1rem;
+  max-width: calc(100vw - 2rem);
+}
+.layout-files::backdrop {
+  background: #000b;
+}
+.layout-files h3 {
+  margin: 0 0 0.6rem;
+}
+.layout-files [role='status'] {
+  font-size: 0.85rem;
+  max-width: 25rem;
+}
+@media (max-width: 829px) {
+  .workspace-header .modes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .workspace-header .modes > button[aria-pressed] {
+    grid-column: span 2;
+  }
+  .workspace-header .modes > select {
+    grid-column: span 3;
+  }
+}
+.design-card .template-tools small {
+  margin-right: auto;
+}
+.design-card .template-tools button {
+  flex: 0 1 auto;
+}
+.design-finish {
+  position: sticky;
+  bottom: 0;
+  background: var(--panel-background);
+  box-shadow: 0 -5px 0 var(--panel-background);
+  z-index: 2;
+}
+.design-finish > .design-bar > small {
+  margin-right: auto;
+}
+.design-finish .design-primary {
+  position: static;
+}
+.design-finish .design-primary button:last-child {
+  background: #111;
+  font-weight: bold;
+}
+@container (max-width:355px) {
+  .design-card .template-tools {
+    display: flex;
+  }
+}

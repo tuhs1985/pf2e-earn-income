@@ -17,3 +17,8 @@ Implemented inline on codex/output-designer from HEAD 4926633. Prior Designer, f
 - npm run build -- --outDir releases/designer-standard-1226/site passed. Generated an isolated HTML with scripts/standalone.mjs by redirecting its output path in memory. npm run test:standalone -- releases/designer-standard-1226/pf2e-earn-income-v2.0.0.html passed offline in Edge.
 - Build warns that Browserslist data is old. No dependency refresh was part of this work.
 - Removed the temporary website build. Kept the ignored standalone preview alongside earlier previews. No current version bump, published artifact overwrite, commit, push, archive or deployment.
+## Header placement correction before publication
+
+Robert identified the template chooser inside the editor rather than beside the workspace mode tabs. Compared the current Crafting WorkspaceHeader/Designer and Game Summary header directly and corrected Earn Income to use that arrangement. Files opens the layout dialog from the shared navigation in either workspace. Importing from the calculator stages a preview without storage or calculation side effects. Template status and Duplicate/Delete precede Summary/Sheet, with the save pair below the rows.
+
+The new navigation test failed before the change and passed afterward at 375/930px. All 30 existing browser regressions passed, followed by a passing focused test for imports through the calculator header. All 53 unit tests, app typecheck, lint, production and offline build checks passed. Inspected screenshots at 375 and 930px. The new isolated HTML is releases/designer-header-fix-1226/pf2e-earn-income-v2.1.0.html. The temporary website build was removed. Draft PR #4 remains unmerged and production is unchanged.

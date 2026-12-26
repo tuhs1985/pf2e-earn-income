@@ -13,7 +13,16 @@ export function useOutputDesign(character: string) {
   }));
   const [inUse, setInUse] = useState({ summary: 'Default', sheet: 'Default' });
   const [plain, setPlain] = useState(false);
-  const [editor, open] = useState<Kind>();
+  const [editor, setEditor] = useState<Kind>();
+  const [imported, setImported] = useState<{ kind: Kind; layout: Layout }>();
+  const open = (kind?: Kind) => {
+    setImported(undefined);
+    setEditor(kind);
+  };
+  const stageLayout = (kind: Kind, layout: Layout) => {
+    setImported({ kind, layout });
+    setEditor(kind);
+  };
   const [mode, setMode] = useState<Kind>('summary');
   const owns = owner && profileKey(owner.name) === profileKey(character);
 
@@ -63,6 +72,8 @@ export function useOutputDesign(character: string) {
   }
   return {
     library,
+    imported,
+    stageLayout,
     inUse,
     applied,
     plain,

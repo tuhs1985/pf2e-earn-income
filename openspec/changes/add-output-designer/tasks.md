@@ -38,3 +38,4 @@
 - [x] 7.1 Implement Files grouping, in-use state, dialog focus and Save template / Save and use / Use once. Test successful, failed and guest actions and cross-tab draft protection.
 - [x] 7.2 Add pointer grip dragging to blocks, columns and component values with arrow fallback. Test both directions, first/last positions, touch/pen, cancellation, edge scroll, focus and Undo across 829/830px.
 - [x] 7.3 Compare layouts at 375 and 930px, run affected tests, lint, both typechecks, production and offline builds, and update instructions, verification and handoff.
+- [x] 7.4 Correct the template chooser and Files placement to the shared navigation in both modes. Verify desktop alignment, phone wrapping, imported previews and selection across output tabs.

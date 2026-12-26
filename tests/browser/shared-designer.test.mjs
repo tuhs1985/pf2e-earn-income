@@ -22,8 +22,8 @@ test('grips delay changes until drop, support Undo, restore focus and cancel cle
   const rows = p.locator('.block-list .reorder-list > [data-reorder-id]');
   await drag(p, grips.nth(0), rows.nth(2));
   assert.deepEqual(await names(p), before);
-  assert.equal(await p.locator('.block-list [data-drag-source=true]').count(),1);
-  assert.equal(await p.locator('.block-list [data-drop-before=true]').count(),1);
+  assert.equal(await p.locator('.block-list [data-drag-source=true]').count(), 1);
+  assert.equal(await p.locator('.block-list [data-drop-before=true]').count(), 1);
   await p.mouse.up();
   assert.deepEqual((await names(p)).slice(0, 3), [before[1], before[2], before[0]]);
   assert.equal(
@@ -185,24 +185,26 @@ test('edge dragging reaches the last position at 830px without scrolling preview
   const last = await root.locator(':scope > [data-reorder-id]').last().boundingBox();
   await p.mouse.move(last.x + 30, Math.min(last.y + last.height - 2, bounds.y + bounds.height - 3));
   await p.mouse.up();
-  const actions = await p.getByRole('button',{name:'Save and use',exact:true}).boundingBox();
-  assert.ok(actions.y >= bounds.y && actions.y+actions.height <= bounds.y+bounds.height);
+  const actions = await p.getByRole('button', { name: 'Save and use', exact: true }).boundingBox();
+  assert.ok(actions.y >= bounds.y && actions.y + actions.height <= bounds.y + bounds.height);
   assert.equal((await names(p)).at(-1), before[0]);
   assert.equal(await preview.evaluate((el) => el.scrollTop), originalPreview);
   await button(p, 'Undo');
   assert.deepEqual(await names(p), before);
-  const bottomGrip=root.locator('.drag-grip').last();
+  const bottomGrip = root.locator('.drag-grip').last();
   await bottomGrip.scrollIntoViewIfNeeded();
-  const bottom=await bottomGrip.boundingBox();
-  await p.mouse.move(bottom.x+12,bottom.y+12);await p.mouse.down();
-  await p.mouse.move(bottom.x+12,bounds.y+8,{steps:10});
-  await p.waitForFunction(()=>document.querySelector('.designer .income-input-pane').scrollTop===0);
-  const first=await root.locator(':scope > [data-reorder-id]').first().boundingBox();
-  await p.mouse.move(first.x+12,first.y+2);await p.mouse.up();
-  assert.equal((await names(p))[0],before.at(-1));
-  assert.equal(await preview.evaluate(el=>el.scrollTop),originalPreview);
-  await button(p,'Undo');
-  assert.deepEqual(await names(p),before);
+  const bottom = await bottomGrip.boundingBox();
+  await p.mouse.move(bottom.x + 12, bottom.y + 12);
+  await p.mouse.down();
+  await p.mouse.move(bottom.x + 12, bounds.y + 8, { steps: 10 });
+  await p.waitForFunction(() => document.querySelector('.designer .income-input-pane').scrollTop === 0);
+  const first = await root.locator(':scope > [data-reorder-id]').first().boundingBox();
+  await p.mouse.move(first.x + 12, first.y + 2);
+  await p.mouse.up();
+  assert.equal((await names(p))[0], before.at(-1));
+  assert.equal(await preview.evaluate((el) => el.scrollTop), originalPreview);
+  await button(p, 'Undo');
+  assert.deepEqual(await names(p), before);
 });
 
 test('at 829px edge dragging scrolls the page and outside release cancels', async (t) => {
@@ -278,4 +280,37 @@ test('in-place drop and pointer cancellation leave Undo disabled', async (t) => 
   await p.mouse.up();
   assert.deepEqual(await names(p), before);
   assert.equal(await p.getByRole('button', { name: 'Undo', exact: true }).isDisabled(), true);
+});
+test('template chooser and Files share the main navigation in both modes', async (t) => {
+  const p = await openPage(t, 930);
+  const nav = p.getByRole('navigation', { name: 'Workspace' });
+  assert.equal(await nav.locator('select').count(), 1);
+  assert.equal(await nav.getByRole('button', { name: 'Files', exact: true }).count(), 1);
+  await button(p, 'Designer');
+  assert.equal(await nav.getByLabel('Design template').count(), 1);
+  assert.equal(await p.locator('.design-card select[aria-label="Design template"]').count(), 0);
+  for (const width of [375, 930]) {
+    await p.setViewportSize({ width, height: 800 });
+    const mode = await nav.getByRole('button', { name: 'Designer', exact: true }).boundingBox();
+    const chooser = await nav.locator('select').boundingBox();
+    assert.ok(width < 830 ? chooser.y >= mode.y + mode.height : Math.abs(mode.y - chooser.y) < 3);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  }
+});
+test('calculator header Files stages an imported layout without saving or generating',async t=>{
+  const p=await setup(t,375);
+  const saved=await p.evaluate(()=>localStorage.getItem('pf2e-earn-income.characters.v2'));
+  await button(p.getByRole('navigation',{name:'Workspace'}),'Files');
+  await p.getByLabel('Layout file',{exact:true}).setInputFiles({
+    name:'summary.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify({app:'pf2e-earn-income',version:2,kind:'summary',
+      layout:[{id:'import',label:'Hero:',enabled:true,parts:[{key:'character'}]}]}))
+  });
+  await p.getByRole('heading',{name:'Template designer',exact:true}).waitFor();
+  assert.equal(await p.locator('.formatted').innerText(),'Hero: Kosta');
+  assert.equal(await p.getByLabel('Design template').inputValue(),'');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('pf2e-earn-income.characters.v2')),saved);
+  assert.equal(await p.evaluate(()=>window.copies.length),0);
+  await button(p,'Use once');await button(p,'Generate Summary');
+  assert.equal(await p.locator('.output-pre').innerText(),'**Hero:** Example');
 });

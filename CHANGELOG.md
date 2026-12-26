@@ -4,7 +4,7 @@ The first tracked version is the existing 2.0.0 calculator. GitHub Releases reco
 
 ## Unreleased
 
-- **2.1.0** Design Discord or plain-text summaries and spreadsheet rows with live samples. Combine fields in one cell, share a layout and save separate templates for each character. Existing sheet layouts carry forward. Designer shares the calculator header and instructions, with compact editing rows and a separate preview card. Each field now explains what it produces when selected. Designer follows the shared action names, groups imports and exports under Files, and supports grip dragging with edge scrolling and arrow alternatives.
+- **2.1.0** Design Discord or plain-text summaries and spreadsheet rows with live samples. Combine fields in one cell, share a layout and save separate templates for each character. Existing sheet layouts carry forward. Designer shares the calculator header and instructions, with compact editing rows and a separate preview card. Each field now explains what it produces when selected. Designer follows the shared action names, keeps the template chooser and Files beside the workspace tabs, and supports grip dragging with edge scrolling and arrow alternatives.
 
 ## 2.0.0
 
