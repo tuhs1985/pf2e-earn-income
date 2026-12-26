@@ -1,3 +1,7 @@
+# Pages runtime migration complete - 2026-12-26
+
+PR #5 merged be672c8. Pages now uses the Actions publishing source, retaining earnincome.tuhsrpg.com, enforced HTTPS and the existing environment policies. npm run deploy publishes gh-pages then dispatches pages.yml. Hosted run 51911044725 succeeded with no annotations in either job and no Node 20 action warning. The current official deploy-pages action logs a separate DEP0040 punycode deprecation message under Node 24. Live HTML/JS/CSS match dist. App remains v2.1.0. See [verification](docs/verification/2026-12-26-node24-pages.md). node24-pages tasks are complete and unarchived.
+
 # Pages migration authorized - 2026-12-26
 
 Robert explicitly authorized commit, push, merge, switching Pages to Actions and deployment through completion. The prepared workflow remains on codex/node24-pages, with the app version unchanged at 2.1.0. Preserve the custom domain, HTTPS and existing main/gh-pages environment policies. Verify the hosted run and live assets before recording completion.
