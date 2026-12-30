@@ -1,3 +1,11 @@
+# Publication approved - 2026-12-30
+
+Robert approved commit, push, merge and deployment of the individual-field expansion as website v2.2.0. Source verified by 59 unit and 33 browser tests, lint, both typechecks and production/offline builds. Includes the pending shared Designer guide revision 2. Publication proceeds through protected main and the Pages Actions workflow. The next GitHub download milestone remains 2.5.0.
+
+# Individual output fields complete locally - 2026-12-30
+
+Implemented the designer-individual-fields OpenSpec change on codex/designer-individual-fields from 194b5e7. Added 16 component fields and grouped native dropdowns, keeping legacy outputs and IDs intact. No client fields or new calculator inputs. See [verification](docs/verification/2026-12-30-individual-fields.md). Latest local preview is releases/designer-fields-1230/pf2e-earn-income-v2.1.0.html. The prior revision 2 guide edit remains. App version is unchanged pending an authorized website update. No commits or deployment.
+
 # Documentation checkpoint - 2026-12-26
 
 Robert is leaving the current feature scope in place. Corrected the README title to match package version 2.1.0. Documentation-only publication through a PR, with no version increment or website deployment.

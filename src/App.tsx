@@ -140,6 +140,10 @@ export default function App() {
 
   const buildInput = (): DiscordSummaryInput => ({
     character,
+    characterLevel: characterLevel.trim() ? Number(characterLevel) : undefined,
+    skillModifierExpression: activeSkill.modifier,
+    difficultyAdjustment: difficulty,
+    manualAdjustment: Number(manualDCAdjustment),
     endDate,
     days: Number(days),
     skill,

@@ -7,6 +7,8 @@ import {
   resultLabels,
   taskDC,
   totalEarnings,
+  parseSkillModifier,
+  difficultyOptions,
 } from './earnIncome';
 import type { DiscordSummaryInput, IncomeCheck, Result } from './earnIncome';
 import { safeSheetCell } from './sheetLayout';
@@ -79,8 +81,65 @@ export function snapshot(input: DiscordSummaryInput, checks?: IncomeCheck[]) {
         (g) => g.count + ' × ' + names[g.result] + (g.assured ? ' (Assurance ' : ' (Roll ') + g.total + ')',
       )
     : (Object.keys(names) as Result[]).filter((k) => manual[k]).map((k) => manual[k] + ' × ' + names[k]);
+  const componentCounts = groups.length
+    ? groups.reduce(
+        (counts, group) => {
+          counts[group.result] += group.count;
+          return counts;
+        },
+        { criticalSuccess: 0, success: 0, failure: 0, criticalFailure: 0 },
+      )
+    : displayed;
+  const componentOutcomes = (Object.keys(componentCounts) as Result[]).filter((k) => componentCounts[k] > 0);
+  const check = checks?.length === 1 ? checks[0] : undefined;
+  const expression = input.skillModifierExpression ?? '';
+  let skillModifierTotal: number | '' = '';
+  if (expression.trim()) {
+    try {
+      skillModifierTotal = parseSkillModifier(expression);
+    } catch {
+      /* An unused modifier does not invalidate manual counts. */
+    }
+  }
+  const characterLevel = input.characterLevel;
   return {
     ...values,
+    characterLevel:
+      characterLevel !== undefined &&
+      Number.isInteger(characterLevel) &&
+      characterLevel >= 1 &&
+      characterLevel <= 20
+        ? characterLevel
+        : '',
+    skillModifierExpression: expression,
+    skillModifierTotal,
+    outcomeOnly: componentOutcomes.length === 1 ? resultLabels[componentOutcomes[0]] : '',
+    criticalSuccessDays: componentCounts.criticalSuccess,
+    successDays: componentCounts.success,
+    failureDays: componentCounts.failure,
+    criticalFailureDays: componentCounts.criticalFailure,
+    checkMethod: check
+      ? ({ rolled: 'd20 + modifier', total: 'Known roll total', assurance: 'Assurance' } as const)[
+          check.method
+        ]
+      : '',
+    d20Face: check?.method === 'rolled' ? Number(check.die) : '',
+    naturalDieStatus:
+      !check || check.method === 'assurance'
+        ? ''
+        : (check.method === 'rolled' ? Number(check.die) : Number(check.natural)) === 20
+          ? 'Natural 20'
+          : (check.method === 'rolled' ? Number(check.die) : Number(check.natural)) === 1
+            ? 'Natural 1'
+            : 'Normal (2–19)',
+    effectiveModifier: check?.method === 'rolled' ? parseSkillModifier(check.modifier) : '',
+    baseDC: taskDC(input.taskLevel),
+    difficultyName:
+      input.difficultyAdjustment === undefined
+        ? ''
+        : (difficultyOptions.find((o) => o.adjustment === input.difficultyAdjustment)?.label ?? ''),
+    difficultyAdjustment: input.difficultyAdjustment ?? '',
+    manualAdjustment: input.manualAdjustment ?? '',
     copper,
     groups,
     money: copperToString(copper),

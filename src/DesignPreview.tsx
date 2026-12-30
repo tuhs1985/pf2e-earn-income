@@ -16,6 +16,10 @@ const example = {
 function sample(data: typeof example) {
   const input: DiscordSummaryInput = {
     character: data.character,
+    characterLevel: 6,
+    skillModifierExpression: '9+1[item]',
+    difficultyAdjustment: 0,
+    manualAdjustment: 0,
     skill: data.skill,
     description: data.description,
     days: 3,
