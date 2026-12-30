@@ -1,3 +1,7 @@
+# OpenSpec housekeeping - 2026-12-30
+
+Archived all four completed changes under openspec/changes/archive/2026-12-30-*. Synced 17 requirements into five new main specs. node24-pages is process-only and has no spec delta. No active changes remain. Eight strict spec validations passed. Website remains v2.2.0; no runtime changes or deployment.
+
 # Publication approved - 2026-12-30
 
 Robert approved commit, push, merge and deployment of the individual-field expansion as website v2.2.0. Source verified by 59 unit and 33 browser tests, lint, both typechecks and production/offline builds. Includes the pending shared Designer guide revision 2. Publication proceeds through protected main and the Pages Actions workflow. The next GitHub download milestone remains 2.5.0.
@@ -50,7 +54,7 @@ Designer visual integration verified on codex/output-designer at 4926633. Field 
 
 # Current checkpoint - 2026-12-25
 
-[Output Designer](openspec/changes/add-output-designer/tasks.md) implemented locally on codex/output-designer from 4926633. See [verification](docs/verification/2026-12-25-output-designer.md). Summary and Sheet use separate templates. Old storage stays available for rollback. Open Designer and use Duplicate, Save and Use template to keep and select a named layout. Existing release-policy work remains in this checkout. Keep it accounted for during review. No commits, publication or archive authorized. For the next website update apply the feature version rule once and use a PR for protected main.
+[Output Designer](openspec/changes/archive/2026-12-30-add-output-designer/tasks.md) implemented locally on codex/output-designer from 4926633. See [verification](docs/verification/2026-12-25-output-designer.md). Summary and Sheet use separate templates. Old storage stays available for rollback. Open Designer and use Duplicate, Save and Use template to keep and select a named layout. Existing release-policy work remains in this checkout. Keep it accounted for during review. No commits, publication or archive authorized. For the next website update apply the feature version rule once and use a PR for protected main.
 
 # Current checkpoint - 2026-12-20
 
