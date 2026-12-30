@@ -1,5 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { fields, numeric, type Block, type Kind, type Layout, type Part } from './utils/outputDesign';
+import {
+  fields,
+  fieldGroups,
+  numeric,
+  type Block,
+  type Kind,
+  type Layout,
+  type Part,
+} from './utils/outputDesign';
 import useGripReorder, { reordered } from './useGripReorder';
 import ReorderGrip from './ReorderGrip';
 import { validateDesign } from './utils/designLibrary';
@@ -10,6 +18,34 @@ const title = (p: Part) => fields.find((f) => f.key === p.key)?.label || 'Text';
 function fieldHelp(kind: Kind, key: Part['key']) {
   const sheet = kind === 'sheet';
   const help: Record<NonNullable<Part['key']>, string> = {
+    characterLevel: 'Character level from the calculator, e.g. 6. Blank when no valid level is entered.',
+    skillModifierExpression:
+      'Selected skill modifier as entered, e.g. 9+1[item]. Does not include a check override.',
+    skillModifierTotal:
+      'Calculated selected-skill modifier, e.g. 10 from 9+1[item]. Blank when the expression is absent or invalid.',
+    outcomeOnly:
+      'One outcome without counts, method, total or link, e.g. Success. Blank when outcomes differ.',
+    criticalSuccessDays: 'Days covered by critical successes. Shows 0 if none.',
+    successDays: 'Days covered by successes. Shows 0 if none.',
+    failureDays:
+      'Days covered by failures, including critical failures adjusted by Experienced Professional. Shows 0 if none.',
+    criticalFailureDays:
+      'Days covered by unadjusted critical failures. Shows 0 if none or converted to failures.',
+    checkMethod:
+      'Method for one check: d20 + modifier, Known roll total or Assurance. Blank for multiple checks or Manual Counts.',
+    d20Face:
+      'Actual d20 face for one d20 + modifier check, e.g. 20. Blank for known totals, Assurance or multiple checks.',
+    naturalDieStatus:
+      'Natural 1, Natural 20 or Normal (2–19) for one rolled or known-total check. Blank for Assurance, multiple checks or Manual Counts.',
+    effectiveModifier:
+      'Modifier used for one d20 + modifier check, e.g. 11. Includes its override; blank for other methods or multiple checks.',
+    baseDC: 'Task DC before difficulty or manual adjustments, e.g. 16 for task level 2.',
+    difficultyName:
+      'Named difficulty, e.g. Hard. Blank for normal difficulty or missing difficulty information.',
+    difficultyAdjustment:
+      'Only the named difficulty adjustment, e.g. 2 for Hard. Normal gives 0; blank if unavailable.',
+    manualAdjustment:
+      'Only the manual DC adjustment, e.g. -1. An empty calculator input gives 0; blank if unavailable.',
     activity: 'Always shows “Earn Income” to identify the activity in a downtime log.',
     startDate: 'First day of work, e.g. ' + (sheet ? '2026-12-03.' : '12/03.'),
     endDate: 'Last day of work, e.g. ' + (sheet ? '2026-12-05.' : '12/05.'),
@@ -143,12 +179,18 @@ export function BlockDialog({
                     update(key ? { ...item, key } : { ...item, text: '' });
                   }}
                 >
-                  <option value="">Literal text</option>
-                  {fields.map((f) => (
-                    <option key={f.key} value={f.key}>
-                      {f.label}
-                    </option>
+                  {fieldGroups.map((group) => (
+                    <optgroup key={group.label} label={group.label}>
+                      {group.keys.map((key) => (
+                        <option key={key} value={key}>
+                          {fields.find((f) => f.key === key)!.label}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
+                  <optgroup label="Text">
+                    <option value="">Literal text</option>
+                  </optgroup>
                 </select>
                 <button
                   type="button"

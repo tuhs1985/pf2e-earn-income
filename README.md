@@ -1,4 +1,4 @@
-# PF2e Earn Income Generator — v2.1.0
+# PF2e Earn Income Generator — v2.2.0
 
 A mobile-friendly Pathfinder Second Edition downtime calculator that turns work dates and check results into a Discord-ready earnings summary.
 
@@ -118,7 +118,10 @@ Default columns are Activity, Date, Character, Description, Status, Task Level, 
 
 ### 7. Designer
 
-Open **Designer** from the header before entering a roll, or use **Edit summary** or **Edit columns** after generating. The editor uses fictional sample data. Switch between manual, rolled, Assurance and mixed examples without affecting your downtime. In **Edit**, the hint under each field explains its output and when it may be blank. On phones, **Preview ↓** and **↑ Editor** jump between panes.
+Individual fields include character level, the selected skill modifier expression and total, base DC and separate difficulty/manual adjustments, outcome-only text and days per outcome. For one check, choose its method, d20 face, natural-die status or effective modifier independently. Check-specific values stay blank for multiple checks or Manual Counts; known totals and Assurance do not invent a d20 face or modifier. Outcome only stays blank when outcomes differ. Existing Status and Results with counts remain available.
+
+
+Open **Designer** from the header before entering a roll, or use **Edit summary** or **Edit columns** after generating. The editor uses fictional sample data. Switch between manual, rolled, Assurance and mixed examples without affecting your downtime. In **Edit**, native dropdown groups organize fields under Character, Activity, Downtime, Difficulty, Checks and Earnings, with Literal text under Text. The hint under each field explains its output and when it may be blank. On phones, **Preview ↓** and **↑ Editor** jump between panes.
 
 - **Summary** offers a formatted preview, Discord Markdown and plain text. Select a name or **Edit** to change content, labels, emphasis and spacing. Try joining Character and Skill with a pipe, then place Results and Money earned on separate lines.
 - **Sheet** supports renamed headers, hidden and blank columns, repeated values and composite cells. For “Lore — Repairing armor”, edit Description, add Skill, move it above Description and set the separator on Description to “ — ”. Missing values drop their punctuation. Single numeric fields support Negative. Composite cells are text and receive spreadsheet formula protection.

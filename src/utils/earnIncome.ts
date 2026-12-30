@@ -75,6 +75,10 @@ export interface DayResultCounts {
 }
 
 export interface DiscordSummaryInput {
+  characterLevel?: number;
+  skillModifierExpression?: string;
+  difficultyAdjustment?: number;
+  manualAdjustment?: number;
   character: string;
   endDate: string;       // YYYY-MM-DD
   days: number;          // Downtime days used

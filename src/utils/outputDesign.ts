@@ -9,8 +9,73 @@ export const fields = [
   { key: 'money', label: 'Money earned' },
   { key: 'single', label: 'One-result notice' },
   { key: 'experienced', label: 'Experienced Professional notice' },
+  { key: 'characterLevel', label: 'Character level', numeric: true },
+  { key: 'skillModifierExpression', label: 'Skill modifier expression' },
+  { key: 'skillModifierTotal', label: 'Skill modifier total', numeric: true },
+  { key: 'outcomeOnly', label: 'Outcome only' },
+  { key: 'criticalSuccessDays', label: 'Critical success days', numeric: true },
+  { key: 'successDays', label: 'Success days', numeric: true },
+  { key: 'failureDays', label: 'Failure days', numeric: true },
+  { key: 'criticalFailureDays', label: 'Critical failure days', numeric: true },
+  { key: 'checkMethod', label: 'Check method' },
+  { key: 'd20Face', label: 'd20 face', numeric: true },
+  { key: 'naturalDieStatus', label: 'Natural die status' },
+  { key: 'effectiveModifier', label: 'Effective check modifier', numeric: true },
+  { key: 'baseDC', label: 'Base DC', numeric: true },
+  { key: 'difficultyName', label: 'Difficulty name' },
+  { key: 'difficultyAdjustment', label: 'Difficulty adjustment', numeric: true },
+  { key: 'manualAdjustment', label: 'Manual adjustment', numeric: true },
 ] as const;
 type Key = (typeof fields)[number]['key'];
+export const fieldGroups = [
+  {
+    label: 'Character',
+    keys: [
+      'character',
+      'characterLevel',
+      'skill',
+      'proficiency',
+      'skillModifierExpression',
+      'skillModifierTotal',
+    ],
+  },
+  { label: 'Activity', keys: ['activity', 'description', 'experienced'] },
+  { label: 'Downtime', keys: ['startDate', 'endDate', 'days', 'single'] },
+  {
+    label: 'Difficulty',
+    keys: [
+      'taskLevel',
+      'baseDC',
+      'difficultyName',
+      'difficultyAdjustment',
+      'manualAdjustment',
+      'dcMod',
+      'dcAdjustment',
+      'dc',
+    ],
+  },
+  {
+    label: 'Checks',
+    keys: [
+      'outcomeOnly',
+      'status',
+      'results',
+      'criticalSuccessDays',
+      'successDays',
+      'failureDays',
+      'criticalFailureDays',
+      'checkMethod',
+      'assured',
+      'rollTotal',
+      'd20Face',
+      'naturalDieStatus',
+      'effectiveModifier',
+      'rollsLink',
+    ],
+  },
+  { label: 'Earnings', keys: ['income', 'money'] },
+] as const satisfies readonly { label: string; keys: readonly Key[] }[];
+
 export type Part = {
   key?: Key;
   text?: string;
@@ -76,7 +141,7 @@ export function numeric(b: Block) {
     !p.prefix &&
     !p.suffix &&
     !p.label &&
-    sheetColumns.some((c) => c.key === p.key && c.numeric)
+    fields.some((c) => c.key === p.key && 'numeric' in c && c.numeric)
   );
 }
 
@@ -96,7 +161,7 @@ function literal(text: string) {
 }
 
 export function compose(v: Snapshot, b: Block, kind: Kind, markdown = false) {
-  const decorate = (s: string) => markdown ? literal(s) : s;
+  const decorate = (s: string) => (markdown ? literal(s) : s);
   let first = true;
   return b.parts.flatMap((p) => {
     const k = p.key;
