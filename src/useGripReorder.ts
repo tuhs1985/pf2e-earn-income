@@ -37,9 +37,9 @@ export default function useGripReorder(ids: string[], move: (from: number, to: n
       const root = list.current;
       if (!root || !sameOrder(d)) return null;
       const rect = root.getBoundingClientRect();
-      const pane = root.closest('.income-input-pane, dialog');
+      const pane = root.closest('.income-input-pane, .composer-body, dialog');
       const clip = pane?.getBoundingClientRect();
-      const wide = window.innerWidth >= 830 || pane?.tagName === 'DIALOG';
+      const wide = window.innerWidth >= 830 || !!root.closest('dialog');
       const top = wide && clip ? Math.max(0, clip.top) : 0;
       const bottom = wide && clip ? Math.min(innerHeight, clip.bottom) : innerHeight;
       if (
@@ -70,7 +70,7 @@ export default function useGripReorder(ids: string[], move: (from: number, to: n
         finish();
         return;
       }
-      const dialog = root.closest('dialog');
+      const dialog = root.closest('.composer-body, dialog');
       const pane = dialog ?? (innerWidth >= 830 ? root.closest('.income-input-pane') : null);
       const bounds = pane?.getBoundingClientRect();
       const top = Math.max(0, bounds?.top ?? 0),

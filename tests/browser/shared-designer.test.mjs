@@ -141,10 +141,10 @@ test('component grips preserve cancel and commit as one undoable edit', async (t
   await p.setViewportSize({ width: 930, height: 1400 });
   await button(p, 'Edit Task Level Attempted:');
   const parts = p.locator('dialog .part-list > fieldset');
-  const before = await parts.locator('select').evaluateAll((xs) => xs.map((x) => x.value));
+  const before = await parts.locator('.part-choice').evaluateAll((xs) => xs.map((x) => x.value));
   await drag(p, parts.nth(0).locator('.drag-grip'), parts.nth(2));
   await p.mouse.up();
-  assert.deepEqual(await parts.locator('select').evaluateAll((xs) => xs.map((x) => x.value)), [
+  assert.deepEqual(await parts.locator('.part-choice').evaluateAll((xs) => xs.map((x) => x.value)), [
     before[1],
     before[2],
     before[0],
@@ -155,13 +155,13 @@ test('component grips preserve cancel and commit as one undoable edit', async (t
     () => document.activeElement.getAttribute('aria-label') === 'Edit Task Level Attempted:',
   );
   await button(p, 'Edit name Task Level Attempted:');
-  assert.deepEqual(await parts.locator('select').evaluateAll((xs) => xs.map((x) => x.value)), before);
+  assert.deepEqual(await parts.locator('.part-choice').evaluateAll((xs) => xs.map((x) => x.value)), before);
   await drag(p, parts.nth(2).locator('.drag-grip'), parts.nth(0), false);
   await p.mouse.up();
-  await button(p, 'Done');
+  await button(p, 'Apply');
   await button(p, 'Undo');
   await button(p, 'Edit Task Level Attempted:');
-  assert.deepEqual(await parts.locator('select').evaluateAll((xs) => xs.map((x) => x.value)), before);
+  assert.deepEqual(await parts.locator('.part-choice').evaluateAll((xs) => xs.map((x) => x.value)), before);
 });
 test('edge dragging reaches the last position at 830px without scrolling preview', async (t) => {
   const p = await openPage(t, 830);

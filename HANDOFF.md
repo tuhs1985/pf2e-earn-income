@@ -1,3 +1,15 @@
+# Designer revision 3 approved for website v2.3.0 - 2026-12-31
+
+Branch codex/designer-revision-3 starts at 39646be (archive PR #9). Preserved the existing shared guide and handoff changes. [OpenSpec tasks](openspec/changes/designer-revision-3/tasks.md) cover both output formats. No automatic migration. Old layouts, combined quote and emphasis, custom separators, negative values and legacy backups are covered. Heading extends the accepted summary styles, so older builds may reject templates using it.
+
+Verification on Windows with disposable Edge profiles passed. Ran npm test (61), npm run test:browser (38), npm run lint, both TypeScript no-emit projects, npm run build -- --outDir releases/designer-v3/site, npm run build:standalone, node tests/standalone.mjs releases/designer-v3/preview.html, openspec validate --all --strict and git diff --check. Build reports stale Browserslist data. Checked 320/375/829/830/930 CSS pixels, reviewed screenshots and compared the shared three-app reference preview at 375/930. Long-dialog edge scrolling and Escape passed offline. No physical phone, installed PWA, real user storage, independent reviewer or live deployment testing.
+
+Robert approved commit, push, merge and Pages deployment. Publish from main separately from draft archive PR #9. Local evidence is in releases/designer-v3/. The next download milestone remains 2.5.0.
+
+# Shared Designer standard - 2026-12-31
+
+Synced [Designer revision 3](docs/TUHSRPG-DESIGNER.md) from Crafting after verifying the revision 2 checksum. The new files match byte for byte by SHA-256. Verified the AGENTS.md link and shared UI guide. The reference preview lives in Crafting. This update covers documentation only. Earn Income's editor, saved templates and export formats remain unchanged. Scope any future adoption in OpenSpec and verify existing template output before changing the editor.
+
 # Publication approved - 2026-12-30
 
 Robert approved commit, push, merge and deployment of the individual-field expansion as website v2.2.0. Source verified by 59 unit and 33 browser tests, lint, both typechecks and production/offline builds. Includes the pending shared Designer guide revision 2. Publication proceeds through protected main and the Pages Actions workflow. The next GitHub download milestone remains 2.5.0.

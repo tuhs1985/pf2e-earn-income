@@ -4,6 +4,8 @@ The first tracked version is the existing 2.0.0 calculator. GitHub Releases reco
 
 ## Unreleased
 
+- **2.3.0** Designer now starts empty templates and lets you combine fields and text in one editor with a live sample, missing-value examples, separator presets and summary headings. Existing templates keep their formatting.
+
 - **2.2.0** Designer adds individual outcome, check, difficulty and character components, organized in native grouped dropdowns. Existing layouts and combined outputs are preserved.
 
 - **2.1.0** Design Discord or plain-text summaries and spreadsheet rows with live samples. Combine fields in one cell, share a layout and save separate templates for each character. Existing sheet layouts carry forward. Designer shares the calculator header and instructions, with compact editing rows and a separate preview card. Each field now explains what it produces when selected. Designer follows the shared action names, keeps the template chooser and Files beside the workspace tabs, and supports grip dragging with edge scrolling and arrow alternatives.

@@ -1,48 +1,9 @@
+import FormattedLines from './FormattedLines';
 import { useState } from 'react';
-import { checkCounts, newCheck, type DiscordSummaryInput } from './utils/earnIncome';
-import { snapshot } from './utils/sheetOutput';
-import { lines, summary, sheet, type Kind, type Layout } from './utils/outputDesign';
+import { example, sample } from './utils/designSample';
+import { summary, sheet, type Kind, type Layout } from './utils/outputDesign';
 import { SheetPreview } from './SheetOutput';
 
-const example = {
-  character: 'Kosta',
-  skill: 'Smithing Lore',
-  description: 'Repairing armor',
-  method: 'Mixed',
-  roll: '23',
-  assurance: '18',
-  link: 'https://discord.com/channels/1/2/3',
-};
-function sample(data: typeof example) {
-  const input: DiscordSummaryInput = {
-    character: data.character,
-    characterLevel: 6,
-    skillModifierExpression: '9+1[item]',
-    difficultyAdjustment: 0,
-    manualAdjustment: 0,
-    skill: data.skill,
-    description: data.description,
-    days: 3,
-    endDate: '2026-12-05',
-    proficiency: 'expert',
-    taskLevel: 2,
-    dcAdjustment: 0,
-    rollsLink: data.link,
-    counts: { success: 2, failure: 1, criticalSuccess: 0, criticalFailure: 0 },
-  };
-  if (data.method === 'Manual') return snapshot(input);
-  const mixed = data.method === 'Mixed';
-  const assured = {
-    ...newCheck(1),
-    method: 'assurance' as const,
-    total: data.assurance,
-    days: mixed ? '2' : null,
-  };
-  const rolled = { ...newCheck(2), method: 'total' as const, total: data.roll, days: mixed ? '1' : null };
-  const checks = mixed ? [assured, rolled] : data.method === 'Roll' ? [rolled] : [assured];
-  input.counts = checkCounts(checks, input.taskLevel, input.days);
-  return snapshot(input, checks);
-}
 export type Format = 'Preview' | 'Discord Markdown' | 'Plain text';
 export default function DesignPreview({
   kind,
@@ -87,33 +48,7 @@ export default function DesignPreview({
       ) : format !== 'Preview' ? (
         <pre className="output-pre">{summary(values, layout, format === 'Plain text')}</pre>
       ) : (
-        <div className="formatted">
-          {lines(values, layout).map(({ block: b, parts }) => (
-            <div key={b.id} className={(b.quote ? 'quote ' : '') + (b.gap ? 'gap' : '')}>
-              {b.label && <strong>{b.label} </strong>}
-              <span
-                style={{
-                  fontStyle: b.emphasis === 'italic' ? 'italic' : undefined,
-                  fontWeight: b.emphasis === 'bold' ? 'bold' : undefined,
-                }}
-              >
-                {parts.map((p, i) => (
-                  <span key={i}>
-                    {p.separator}
-                    {p.label && <strong>{p.label} </strong>}
-                    {p.href ? (
-                      <a href={p.href} target="_blank" rel="noreferrer">
-                        {p.text}
-                      </a>
-                    ) : (
-                      p.text
-                    )}
-                  </span>
-                ))}
-              </span>
-            </div>
-          ))}
-        </div>
+        <FormattedLines values={values} layout={layout} />
       )}
       <fieldset className="form-section">
         <legend>Sample values</legend>

@@ -17,6 +17,7 @@ function draft(c: Collection, layout = selected(c)) {
     original: layout,
     history: [] as Layout[],
     creating: false,
+    previous: undefined as { layout: Layout; history: Layout[] } | undefined,
     newName: '',
   };
 }
@@ -78,7 +79,7 @@ export default function Designer({
     if (use && !discard(other)) return;
     const name = d.creating ? d.newName : d.name;
     const next = saveTemplate(library, name, d.layout, kind, !d.creating);
-    if (!d.creating && dirty(d) && !confirm('Replace ' + name + ' with this layout?')) return;
+    if (!d.creating && (d.custom || dirty(d)) && !confirm('Replace ' + name + ' with this layout?')) return;
     design.persist(kind, { ...next, active: use ? next.active : library.active });
     update(draft(next));
     if (use) design.applyLayout(kind, d.layout, format === 'Plain text', next.active);
@@ -108,14 +109,14 @@ export default function Designer({
           {' '}
           <select
             aria-label="Design template"
-            value={d.custom ? '' : d.name}
+            value={d.creating || d.custom ? '' : d.name}
             onChange={(e) => {
               if (discard(d)) update(draft({ ...library, active: e.target.value }));
             }}
           >
-            {d.custom && (
+            {(d.creating || d.custom) && (
               <option value="" disabled>
-                Custom
+                {d.creating ? d.newName || 'New template' : 'Custom'}
               </option>
             )}
             {library.templates.map((t) => (
@@ -156,6 +157,21 @@ export default function Designer({
             <button
               type="button"
               disabled={d.creating || library.templates.length >= 10}
+              onClick={() =>
+                discard(d) &&
+                update({
+                  creating: true,
+                  layout: [],
+                  history: [],
+                  previous: { layout: d.layout, history: d.history },
+                })
+              }
+            >
+              New
+            </button>
+            <button
+              type="button"
+              disabled={d.creating || library.templates.length >= 10}
               onClick={() => update({ creating: true })}
               aria-label="Duplicate template"
             >
@@ -172,13 +188,20 @@ export default function Designer({
           {d.creating && (
             <div className="design-bar">
               <input
+                autoFocus
                 aria-label="New template name"
                 placeholder="New template name"
                 maxLength={50}
                 value={d.newName}
                 onChange={(e) => update({ newName: e.target.value })}
               />
-              <button type="button" onClick={() => update({ creating: false, newName: '' })}>
+              <button
+                type="button"
+                onClick={() =>
+                  (!d.previous || !d.layout.length || confirm('Discard this new layout?')) &&
+                  update({ ...d.previous, previous: undefined, creating: false, newName: '' })
+                }
+              >
                 Cancel
               </button>
             </div>
@@ -192,9 +215,10 @@ export default function Designer({
           </div>
           <fieldset className="form-section block-list">
             <legend>
-              {kind === 'sheet' ? 'Columns' : 'Summary blocks'}
+              {kind === 'sheet' ? 'Columns' : 'Summary lines'}
               {dirty(d) ? ' *' : ''}
             </legend>
+            {!d.layout.length && <p>Add a {kind === 'sheet' ? 'column' : 'line'} to begin.</p>}
             <BlockList kind={kind} layout={d.layout} change={change} />
           </fieldset>
           <div className="design-finish">
