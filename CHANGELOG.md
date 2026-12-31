@@ -4,6 +4,8 @@ The first tracked version is the existing 2.0.0 calculator. GitHub Releases reco
 
 ## Unreleased
 
+- **2.6.0** Save Summary and Sheet templates in a global browser library without loading a character. New characters inherit copies. Existing characters keep their own templates and can use or copy shared layouts.
+
 ## 2.5.0
 
 This milestone brings the Summary and Sheet Designer to the standalone calculator. Existing character backups and saved layouts carry forward.

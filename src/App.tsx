@@ -228,9 +228,9 @@ export default function App() {
           design.open(design.mode);
         }}>Designer</button>
         {picker ?? <>
-          <select aria-label={design.mode==='sheet'?'Sheet template':'Summary template'} value={design.inUse[design.mode]}
+          <select aria-label={design.mode==='sheet'?'Sheet template':'Summary template'} value={design.override[design.mode] ? '' : design.inUse[design.mode]}
             onChange={e=>{try{design.select(design.mode,e.target.value);}catch(e){setError((e as Error).message);}}}>
-            {design.inUse[design.mode]==='Temporary layout'&&<option disabled>Temporary layout</option>}
+            {design.override[design.mode] && <option value="" disabled>{design.inUse[design.mode]}</option>}
             {design.library[design.mode].templates.map(t=><option key={t.name}>{t.name}</option>)}
           </select>
           <LayoutFiles kind={design.mode} layout={design.applied[design.mode]} onImport={layout=>design.stageLayout(design.mode,layout)}/>

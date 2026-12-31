@@ -79,7 +79,7 @@ export function importLayout(text: string, kind: Kind) {
   );
   return validateDesign(data.layout, kind);
 }
-function collection(value: unknown, kind: Kind): Collection {
+export function validateCollection(value: unknown, kind: Kind): Collection {
   record(value);
   ensure(
     Array.isArray(value.templates) && value.templates.length && value.templates.length <= 10,
@@ -106,7 +106,7 @@ function collection(value: unknown, kind: Kind): Collection {
 }
 export function validateLibrary(data: unknown): Library {
   record(data);
-  return { summary: collection(data.summary, 'summary'), sheet: collection(data.sheet, 'sheet') };
+  return { summary: validateCollection(data.summary, 'summary'), sheet: validateCollection(data.sheet, 'sheet') };
 }
 export function libraryFor(profile: Partial<CharacterProfile> = {}): Library {
   if (profile.designs) return validateLibrary(profile.designs);
@@ -122,6 +122,6 @@ export function libraryFor(profile: Partial<CharacterProfile> = {}): Library {
 export function saveTemplate(c: Collection, name: string, layout: Layout, kind: Kind, replace = false) {
   const next = { name: name.trim(), layout };
   const templates = replace ? c.templates.map((t) => (t.name === name ? next : t)) : [...c.templates, next];
-  return collection({ templates, active: next.name }, kind);
+  return validateCollection({ templates, active: next.name }, kind);
 }
 export const selected = (c: Collection) => c.templates.find((t) => t.name === c.active)!.layout;
