@@ -4,6 +4,10 @@ The first tracked version is the existing 2.0.0 calculator. GitHub Releases reco
 
 ## Unreleased
 
+## 2.5.0
+
+This milestone brings the Summary and Sheet Designer to the standalone calculator. Existing character backups and saved layouts carry forward.
+
 - **2.3.0** Designer now starts empty templates and lets you combine fields and text in one editor with a live sample, missing-value examples, separator presets and summary headings. Existing templates keep their formatting.
 
 - **2.2.0** Designer adds individual outcome, check, difficulty and character components, organized in native grouped dropdowns. Existing layouts and combined outputs are preserved.
