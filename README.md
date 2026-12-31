@@ -1,4 +1,4 @@
-# PF2e Earn Income Generator — v2.3.0
+# PF2e Earn Income Generator — v2.5.0
 
 A mobile-friendly Pathfinder Second Edition downtime calculator that turns work dates and check results into a Discord-ready earnings summary.
 

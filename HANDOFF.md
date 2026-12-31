@@ -1,3 +1,7 @@
+# Website v2.5.0 - 2026-12-31
+
+Robert requested 2.5 after Designer PR #10 merged as f85c544 and the v2.3.0 deployment started. This version update consolidates the Designer notes without changing runtime behavior. Prepare the standalone file locally. Tagging and GitHub Release publication await separate authorization. Draft archive PR #9 remains separate and must precede archiving designer-revision-3.
+
 # Designer revision 3 approved for website v2.3.0 - 2026-12-31
 
 Branch codex/designer-revision-3 starts at 39646be (archive PR #9). Preserved the existing shared guide and handoff changes. [OpenSpec tasks](openspec/changes/designer-revision-3/tasks.md) cover both output formats. No automatic migration. Old layouts, combined quote and emphasis, custom separators, negative values and legacy backups are covered. Heading extends the accepted summary styles, so older builds may reject templates using it.
