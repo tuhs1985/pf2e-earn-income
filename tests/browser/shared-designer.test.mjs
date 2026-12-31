@@ -253,8 +253,9 @@ test('guest can use a layout temporarily, and saving cannot report false success
   await button(p, 'Designer');
   await button(p, 'Duplicate template');
   await p.getByLabel('New template name').fill('Guest');
+  await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('Storage full')}});
   await button(p, 'Save and use');
-  await p.getByText('Load or save this character first, or export the layout.', { exact: true }).waitFor();
+  await p.getByText('Storage full', { exact: true }).waitFor();
   assert.equal(await p.getByLabel('New template name').inputValue(), 'Guest');
   await button(p, 'Use once');
   assert.equal(await p.getByLabel('Character Name').isVisible(), true);

@@ -1,3 +1,11 @@
+# Global template library approved for website v2.6.0 - 2026-12-31
+
+Branch codex/global-template-library from clean main 8286cf3. [OpenSpec tasks](openspec/changes/global-template-library/tasks.md) complete. Aligned with Crafting's calculator agreement and compared its in-progress global-template-library requirements. Earn Income only. New global collections use browser keys pf2e-earn-income.guest.summary.v1 and pf2e-earn-income.guest.sheet.v1. Character exports stay separate. Preserve the global originals, character-owned templates and legacy keys. No automatic migration.
+
+Reproduced both guest save and matching-name overwrite regressions before the fix. Verified npm test (63), npm run test:browser (44), npm run lint, both no-emit TypeScript projects, git diff --check, openspec validate --all --strict and npm run build -- --outDir releases/global-templates/site. An isolated standalone build with only the output path changed passed tests/standalone.mjs and an offline reload and copy check. Reviewed Edge screenshots at 320, 375 and 930px and tested through 829/830px. No real phone, installed PWA or independent review. Existing Browserslist warning and the earlier Designer archive dependency on draft PR #9 remain.
+
+Local preview in releases/global-templates/preview.html. Robert approved commit, push, merge and Pages deployment for v2.6.0. Published v2.5.0 HTML unchanged.
+
 # Website v2.5.0 - 2026-12-31
 
 Robert requested 2.5 after Designer PR #10 merged as f85c544 and the v2.3.0 deployment started. This version update consolidates the Designer notes without changing runtime behavior. Prepare the standalone file locally. Tagging and GitHub Release publication await separate authorization. Draft archive PR #9 remains separate and must precede archiving designer-revision-3.

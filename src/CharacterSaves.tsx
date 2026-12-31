@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import useInteractionNotice from './useInteractionNotice';
 import {
   type CharacterProfile, type SkillDraft, mergeProfiles, parseProfiles, profileFromDraft,
-  profileKey, serializeProfiles,
+  profileKey, serializeProfiles, validateProfile,
 } from './utils/characterProfiles';
 import { readProfiles, writeProfiles } from './utils/characterStorage';
 import type { OutputDesign } from './useOutputDesign';
@@ -36,11 +36,15 @@ export default function CharacterSaves({ name, level, skills, selectedSkill, des
     }
   }
   function save() { attempt(() => {
-    const profile = { ...profileFromDraft(name, skills, selectedSkill, level), designs: design.library };
+    const fields = profileFromDraft(name, skills, selectedSkill, level);
     const current = readProfiles();
-    const replacing = current.filter(p => profileKey(p.name) === profileKey(profile.name));
-    design.check(replacing[0]);
-    if (replacing.length && !window.confirm(`Overwrite saved character${replacing.length > 1 ? 's' : ''}: ${replacing.map(p => p.name).join(', ')}?`)) return;
+    const replacing = current.filter(p => profileKey(p.name) === profileKey(fields.name));
+    const existing = replacing[0];
+    design.check(existing);
+    // Character updates must never replace the target's templates with the editor's library.
+    const settings = existing ?? { designs: design.globals };
+    const profile = validateProfile({ ...settings, ...fields, level: fields.level });
+    if (replacing.length && !window.confirm(`Overwrite saved character${replacing.length > 1 ? 's' : ''}: ${replacing.map(p => p.name).join(', ')}? Saved templates will be kept.`)) return;
     write(mergeProfiles(current, [profile]));
     setLoaded(profileKey(profile.name));
     onSave(profile);
@@ -61,7 +65,7 @@ export default function CharacterSaves({ name, level, skills, selectedSkill, des
       setLoaded(selected); setPicker(null); setNotice(`Loaded ${profile.name}.`);
     } else if (window.confirm(`Delete the saved character ${profile.name}?`)) {
       write(current.filter(p => profileKey(p.name) !== selected));
-      if (loaded === selected) setLoaded(undefined);
+      if (loaded === selected) { setLoaded(undefined); design.unload(); }
       setNotice(`Deleted ${profile.name}. Current form values were kept.`);
     }
   }); }

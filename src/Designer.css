@@ -490,7 +490,12 @@
   }
 }
 .design-card .template-tools small {
-  margin-right: auto;
+  flex: 1 1 7rem;
+}
+.template-actions {
+  display: flex;
+  gap: var(--action-gap);
+  margin-left: auto;
 }
 .design-card .template-tools button {
   flex: 0 1 auto;
@@ -677,4 +682,22 @@
   .row-sample {
     max-height: 10dvh;
   }
+}
+
+.library-tools label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.designer .library-tools select {
+  width: auto;
+  flex: none;
+  padding: 0.2rem 0.35rem;
+  min-height: var(--action-height);
+}
+.library-tools small {
+  color: #bbb;
+}
+.library-tools button {
+  flex: 1 1 auto;
 }
