@@ -53,5 +53,5 @@ export async function renameBlock(page, id, value) {
   await page.locator('.block-list [data-reorder-id="' + id + '"] .field-button').click();
   const label = page.getByRole('dialog').getByRole('textbox').first();
   await label.fill(value);
-  await button(page, 'Done');
+  await button(page, 'Apply');
 }

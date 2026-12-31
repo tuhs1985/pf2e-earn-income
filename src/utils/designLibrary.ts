@@ -41,7 +41,7 @@ export function validateDesign(value: unknown, kind: Kind): Layout {
     ensure(validText(block.label, 60) && typeof block.enabled === 'boolean');
     for (const k of ['negative', 'quote', 'gap'])
       ensure(block[k] === undefined || typeof block[k] === 'boolean');
-    ensure(block.emphasis === undefined || ['normal', 'bold', 'italic'].some((x) => x === block.emphasis));
+    ensure(block.emphasis === undefined || ['normal', 'bold', 'italic', 'heading'].some((x) => x === block.emphasis));
     ensure(Array.isArray(block.parts) && block.parts.length <= 16, 'Use up to 16 values per block.');
     ensure(
       sheet ? (block.parts.length ? !!block.label.trim() : block.label === '') : block.parts.length,

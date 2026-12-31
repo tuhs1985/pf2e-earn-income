@@ -7,12 +7,12 @@ test('both designers group every choice once and retain help and repeated values
   await button(p, 'Designer');
   for (const mode of ['Summary', 'Sheet']) {
     await button(p, mode);
-    await button(p, mode === 'Summary' ? 'Add block' : 'Add column');
+    await button(p, mode === 'Summary' ? 'Add line' : 'Add column');
     const field = p.getByLabel('Field 1', { exact: true });
     assert.deepEqual(await field.locator('optgroup').evaluateAll((xs) => xs.map((x) => x.label)), groups);
     const choices = await field.locator('option').evaluateAll((xs) => xs.map((x) => x.value));
-    assert.equal(choices.length, 38);
-    assert.equal(new Set(choices).size, 38);
+    assert.equal(choices.length, 39);
+    assert.equal(new Set(choices).size, 39);
     await field.selectOption('difficultyAdjustment');
     await field.press('ArrowDown');
     assert.equal(await field.inputValue(), 'manualAdjustment');
@@ -31,7 +31,7 @@ test('both designers group every choice once and retain help and repeated values
     await p.keyboard.press('Escape');
     await field.selectOption('characterLevel');
     assert.match(await p.locator('dialog .field-help').first().innerText(), /6/);
-    await button(p, 'Add value');
+    await button(p, '+ Field');
     await p.getByLabel('Field 2', { exact: true }).selectOption('characterLevel');
     assert.equal(await field.locator('option:checked').innerText(), 'Character level');
     for (const width of [320, 375, 930]) {
@@ -57,9 +57,9 @@ test('real calculator components render, copy and roundtrip in saved templates',
   await button(p, 'Duplicate template');
   await p.getByLabel('New template name').fill('Components');
   await button(p, 'Add column');
-  await p.getByLabel('Header', { exact: true }).fill('Modifier');
+  await p.getByLabel('Column header', { exact: true }).fill('Modifier');
   await p.getByLabel('Field 1', { exact: true }).selectOption('effectiveModifier');
-  await button(p, 'Done');
+  await button(p, 'Apply');
   await p.getByLabel('Negative Modifier').check();
   await button(p, 'Save and use');
   await button(p, 'Copy sheet row');
@@ -84,16 +84,16 @@ test('real calculator components render, copy and roundtrip in saved templates',
     const rows = p.locator('.block-list [data-reorder-id]');
     await rows.last().locator('.field-button').click();
     await p.getByLabel('Field 1', { exact: true }).selectOption(key);
-    await button(p, 'Done');
+    await button(p, 'Apply');
     await button(p, 'Use once');
     const value = await p.locator('.sheet-preview-value').last().innerText();
     assert.equal(value, expected, key);
     await button(p, 'Edit columns');
   }
   await button(p, 'Summary');
-  await button(p, 'Add block');
+  await button(p, 'Add line');
   await p.getByLabel('Field 1', { exact: true }).selectOption('outcomeOnly');
-  await button(p, 'Done');
+  await button(p, 'Apply');
   await button(p, 'Use once');
   assert.ok((await p.locator('.output-pre').innerText()).endsWith('Critical success'));
 });

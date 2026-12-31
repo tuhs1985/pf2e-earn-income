@@ -26,9 +26,11 @@ export default function Instructions() {
       <details>
         <summary>Designer &amp; templates</summary>
         <p>Open Designer before or after a calculation. Choose Summary or Sheet and edit the sample values to test the result. The sample stays separate from your work.</p>
-        <p>Use the checkbox to show a line or column and the grip or arrows to move it. Dragging near the edge scrolls the editor. Escape cancels the move. Select a name or Edit to change its label and values. Fields are grouped by character, activity, downtime, difficulty, checks and earnings. Add value joins another field or literal text. Set a separator such as “ — ” and use prefixes or suffixes for optional punctuation.</p>
+        <p>Use New for an empty template or Duplicate for a copy. Show or hide rows with their checkboxes. Drag a grip or use the arrows to reorder. Escape cancels a drag.</p>
+        <p>Choose Add line, Add column or Edit. Pick a field or use + Text. The first field suggests a label or header. Add more values with + Field. Open Formatting on a value to set its separator, Before and After. Try Missing values to see which punctuation disappears.</p>
+        <p>Line formatting controls display and spacing. Apply updates the draft in one undoable step. Cancel or Escape closes the editor without applying changes.</p>
         <p>Individual fields let you separate outcome text, days per outcome, check method, die status and DC adjustments. Check-specific values are blank for multiple checks or Manual Counts. Summary offers a formatted preview, Discord Markdown and plain text. Sheet supports blank columns and Negative for single numeric fields. Income is numeric gp.</p>
-        <p>Use once applies a temporary layout. To keep it, save a character first, then use Duplicate and enter a name. Save template stores the design and stays in Designer. Save and use also selects it and returns to Earn Income. Each character has up to ten templates per format including Default. Reset restores the starter in the editor. Undo reverses recent edits.</p>
+        <p>Use once applies a temporary layout. To keep it, save a character first, then name the new template or copy. Save template stores the design and stays in Designer. Save and use also selects it and returns to Earn Income. Each character has up to ten templates per format including Default. Reset restores the starter in the editor. Undo reverses recent edits.</p>
         <p>Files offers Export layout and Import layout to share one design including literal text or open one for review. Character backups include saved designs and active selections.</p>
       </details>
     </div>

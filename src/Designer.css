@@ -418,11 +418,6 @@
 .row-name {
   min-width: 0;
 }
-.part-list legend {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-}
 @media (max-width: 829px) {
   .design-card {
     --action-height: 34px;
@@ -520,5 +515,166 @@
 @container (max-width:355px) {
   .design-card .template-tools {
     display: flex;
+  }
+}
+
+/* Revision 3 keeps actions and the sample outside the scrolling parts. */
+.designer .composer[open] {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  width: min(32rem, 96vw);
+  max-width: calc(100vw - 12px);
+  max-height: 95dvh;
+  overflow: hidden;
+}
+.composer .composer-title {
+  margin: 0;
+  padding-right: 0.7rem;
+  border-bottom: var(--field-border);
+}
+.composer h3 {
+  margin: 0 auto 0 0;
+  padding: 0.65rem 0.7rem 0.35rem;
+}
+.composer-body {
+  padding: 0.25rem 0.7rem 0.55rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 0.5rem;
+}
+.designer .composer fieldset {
+  min-inline-size: 0;
+  padding: 0;
+  background: #202020;
+  margin: 0.4rem 0;
+}
+.designer .composer fieldset[data-open='true'] {
+  border-color: #85accd;
+}
+.part-content {
+  padding: 0.4rem 0.55rem;
+}
+.part-head {
+  padding: 0.24rem 0.4rem 0.24rem 0.1rem;
+  background: #303030;
+  border-radius: 0.8rem;
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto repeat(3, 1.9rem);
+  gap: 0.2rem;
+}
+.composer fieldset[data-open='true'] .part-head {
+  grid-template-columns: auto minmax(0, 1fr) repeat(3, 1.9rem);
+  background: #314356;
+  border-radius: 0.8rem 0.8rem 0 0;
+}
+.composer fieldset[data-drag-source='true'] .part-head {
+  background: #344a59;
+}
+.composer .part-head button:last-child {
+  color: #ffb8ae;
+  border-color: #755653;
+}
+.app-container .designer .part-head button[type='button'] {
+  padding: 0.18rem 0.26rem;
+  min-height: var(--action-height);
+}
+.app-container .designer .part-head .part-name[type='button'] {
+  background: transparent;
+  border-color: transparent;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  text-align: left;
+  font-weight: 600;
+}
+.part-head button:disabled {
+  opacity: 0.4;
+}
+.composer summary {
+  cursor: pointer;
+  font-size: 0.88rem;
+  padding: 0.4rem 0;
+  color: #bdd6ec;
+}
+.composer label {
+  display: block;
+  margin-top: 0.28rem;
+}
+.composer .part-fields:empty {
+  display: none;
+}
+.composer footer {
+  margin: 0;
+  text-align: left;
+  --action-height: 34px;
+  flex: none;
+  background: #292929;
+  border-top: var(--muted-border);
+  padding: 0.4rem 0.7rem 0.6rem;
+  font-size: 0.88rem;
+}
+.composer .example-mode {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+.designer .example-mode select {
+  flex: 1;
+  padding: 0.2rem;
+  min-height: 32px;
+}
+.row-sample {
+  margin: 0.35rem 0;
+  max-height: 15dvh;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.composer .row-sample .formatted,
+.cell-sample {
+  padding: 0.38rem 0.5rem;
+  border: 1px solid #455970;
+  border-radius: 0.45rem;
+  background: var(--field-background);
+}
+.cell-sample {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 0.4rem;
+}
+.formatted .heading {
+  font-size: 1.2em;
+  font-weight: bold;
+}
+.composer footer .design-bar {
+  margin: 0;
+}
+.composer footer button {
+  flex: 1;
+}
+.composer .remove-row {
+  color: #ffb8ae;
+  border-color: #755653;
+}
+.composer footer button:last-child {
+  background: #a9d4fd;
+  color: #102235;
+  border-color: #a9d4fd;
+  font-weight: bold;
+}
+@media (max-height: 460px) {
+  .composer h3 {
+    padding-block: 0.15rem;
+    font-size: 1rem;
+  }
+  .composer footer {
+    padding-block: 0.2rem;
+  }
+  .row-sample {
+    max-height: 10dvh;
   }
 }

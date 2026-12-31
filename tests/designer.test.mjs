@@ -135,3 +135,21 @@ test('literal parts remain text rather than Discord links or emphasis',()=>{
   assert.equal(d.summary(values,[{...template[0],parts:[{key:'rollTotal',prefix:'('}]}]),'');
   assert.equal(d.sheet(values,[template[0]]).row,template[0].parts[0].text);
 });
+
+test('legacy composed quote retains emphasis, punctuation and layout identity', () => {
+  const values = s.snapshot(input);
+  const layout = [{ id: 'old', enabled: true, label: 'Job:', quote: true, emphasis: 'italic',
+    parts: [{key:'skill'}, {key:'rollTotal', separator:' - ', prefix:'(', suffix:')'}, {text:'paid', separator:' / '}] }];
+  const old = JSON.stringify({app:'pf2e-earn-income',version:2,kind:'summary',layout});
+  const loaded = lib.importLayout(old,'summary');
+  assert.deepEqual(loaded,layout);
+  assert.equal(d.summary(values,loaded),'> **Job:** *Lore / paid*');
+  assert.equal(d.summary(values,loaded,true),'Job: Lore / paid');
+});
+test('headings roundtrip as summary emphasis only and stay plain in plain text', () => {
+  const layout = [{id:'title',enabled:true,label:'',emphasis:'heading',parts:[{key:'skill'}]}];
+  const loaded = lib.importLayout(lib.exportLayout(layout,'summary'),'summary');
+  assert.equal(d.summary(s.snapshot(input),loaded),'## Lore');
+  assert.equal(d.summary(s.snapshot(input),loaded,true),'Lore');
+  assert.throws(()=>lib.exportLayout([{...layout[0],label:'Job'}],'sheet'));
+});

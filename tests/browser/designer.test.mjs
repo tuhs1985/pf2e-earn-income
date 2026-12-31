@@ -36,17 +36,20 @@ test('composite columns follow the sample, apply to the real row and copy safely
   await button(p, 'Sheet row');
   await button(p, 'Edit columns');
   await button(p, 'Edit Description');
-  await button(p, 'Add value');
+  await button(p, '+ Field');
+  await p.getByLabel('Field 2', { exact: true }).selectOption('skill');
   await button(p, 'Move value 2 up');
-  await p.getByLabel('Separator').fill(' — ');
-  await button(p, 'Done');
+  await button(p, 'Edit value 2');
+  await p.locator('dialog summary:visible').first().click();
+  await p.getByLabel('Separator').selectOption(' — ');
+  await button(p, 'Apply');
   const preview = p.locator('.designer .sheet-preview-value').nth(3);
   assert.equal(await preview.innerText(), 'Smithing Lore — Repairing armor');
   await p.getByLabel('Sample skill').fill('');
   assert.equal(await preview.innerText(), 'Repairing armor');
   await button(p, 'Reset sample');
   await button(p, 'Edit Description');
-  await p.getByLabel('Field 1', { exact: true }).selectOption('');
+  await p.getByLabel('Field 1', { exact: true }).selectOption('literal');
   await p.getByLabel('Literal text', { exact: true }).fill('discard me');
   await button(p, 'Cancel');
   assert.equal(await preview.innerText(), 'Smithing Lore — Repairing armor');
@@ -157,13 +160,13 @@ test('each field explains its output and optional values in both designers', asy
   await button(page, 'Designer');
   for (const mode of ['Summary', 'Sheet']) {
     await button(page, mode);
-    await button(page, mode === 'Summary' ? 'Add block' : 'Add column');
+    await button(page, mode === 'Summary' ? 'Add line' : 'Add column');
     const field = page.getByLabel('Field 1', { exact: true });
     const help = page.locator('dialog .field-help').first();
     assert.ok(await field.getAttribute('aria-describedby'));
     assert.equal(await field.getAttribute('aria-describedby'), await help.getAttribute('id'));
     const descriptions = new Set();
-    const options = await field.locator('option').evaluateAll((items) => items.map((item) => item.value));
+    const options = await field.locator('option:enabled').evaluateAll((items) => items.map((item) => item.value));
     for (const key of options) {
       await field.selectOption(key);
       const text = await help.innerText();
@@ -174,7 +177,7 @@ test('each field explains its output and optional values in both designers', asy
       if (key === 'income') assert.match(text, /1\.7/);
       if (key === 'money') assert.match(text, /1 gp, 7 sp/);
     }
-    await button(page, 'Add value');
+    await button(page, '+ Field');
     await page.getByLabel('Field 2', { exact: true }).selectOption('dcMod');
     assert.match(await page.locator('dialog .field-help').last().innerText(), /manual/i);
     for (const width of [320, 375, 860]) {

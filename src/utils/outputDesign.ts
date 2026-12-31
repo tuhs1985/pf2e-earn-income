@@ -90,7 +90,7 @@ export type Block = {
   enabled: boolean;
   parts: Part[];
   negative?: boolean;
-  emphasis?: 'bold' | 'italic' | 'normal';
+  emphasis?: 'bold' | 'italic' | 'normal' | 'heading';
   quote?: boolean;
   gap?: boolean;
 };
@@ -207,7 +207,13 @@ export function summary(v: Snapshot, layout: Layout, plain = false) {
         .join('');
       const mark = plain ? '' : b.emphasis === 'bold' ? '**' : b.emphasis === 'italic' ? '*' : '';
       return (
-        (i && b.gap ? '\n' : '') + (b.quote && !plain ? '> ' : '') + bold(b.label) + mark + content + mark
+        (i && b.gap ? '\n' : '') +
+        (b.quote && !plain ? '> ' : '') +
+        (b.emphasis === 'heading' && !plain ? '## ' : '') +
+        bold(b.label) +
+        mark +
+        content +
+        mark
       );
     })
     .join('\n');

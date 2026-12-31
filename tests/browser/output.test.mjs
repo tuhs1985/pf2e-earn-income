@@ -72,8 +72,8 @@ test('Enter in sheet text fields leaves the clipboard and calculator alone', asy
       window.submitted = true;
     }),
   );
-  for (const name of ['New template name', 'Header']) {
-    if (name === 'Header') await button(page, 'Edit Activity');
+  for (const name of ['New template name', 'Column header']) {
+    if (name === 'Column header') await button(page, 'Edit Activity');
     const field = page.getByLabel(name, { exact: true });
     await field.fill('Draft');
     await field.press('Enter');

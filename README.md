@@ -1,4 +1,4 @@
-# PF2e Earn Income Generator — v2.2.0
+# PF2e Earn Income Generator — v2.3.0
 
 A mobile-friendly Pathfinder Second Edition downtime calculator that turns work dates and check results into a Discord-ready earnings summary.
 
@@ -123,10 +123,13 @@ Individual fields include character level, the selected skill modifier expressio
 
 Open **Designer** from the header before entering a roll, or use **Edit summary** or **Edit columns** after generating. The editor uses fictional sample data. Switch between manual, rolled, Assurance and mixed examples without affecting your downtime. In **Edit**, native dropdown groups organize fields under Character, Activity, Downtime, Difficulty, Checks and Earnings, with Literal text under Text. The hint under each field explains its output and when it may be blank. On phones, **Preview ↓** and **↑ Editor** jump between panes.
 
-- **Summary** offers a formatted preview, Discord Markdown and plain text. Select a name or **Edit** to change content, labels, emphasis and spacing. Try joining Character and Skill with a pipe, then place Results and Money earned on separate lines.
+- **New** starts an empty draft. **Duplicate** starts with the current layout. Name the new template before saving. Neither action changes the template in use.
+- Choose **Add line**, **Add column** or **Edit**. The first field suggests a line label or column header. Edited or cleared labels stay as entered. Populated columns need a header. Use **+ Field** and **+ Text** for more parts. Select a part to edit it.
+- Under **Formatting**, put punctuation in **Before** and **After** to hide it with a missing field. The separator goes on the following part and appears only between values. Literal text always appears. Try **Missing values** in the dialog sample. **Undo** inside the dialog reverses local edits. **Apply** makes one undoable draft edit. **Remove** deletes the row from the draft. **Cancel** or Escape discards that edit.
+- **Summary** offers a formatted preview, Discord Markdown and plain text. Select a name or **Edit** to change content and labels. **Line formatting** offers Normal, Bold, Italic, Heading, Quote and a blank line before the line. Try joining Character and Skill with a pipe, then place Results and Money earned on separate lines.
 - **Sheet** supports renamed headers, hidden and blank columns, repeated values and composite cells. For “Lore — Repairing armor”, edit Description, add Skill, move it above Description and set the separator on Description to “ — ”. Missing values drop their punctuation. Single numeric fields support Negative. Composite cells are text and receive spreadsheet formula protection.
-- Drag the six-dot grip to reorder a block, column or value. Release within its own list to move it. Near the edge, the editor pane or phone page scrolls. Escape or dropping outside cancels. Up/down arrows remain available for keyboard and touch.
-- **Use once** returns to the calculator with a temporary layout without changing saved templates. **Save template** stores the design and stays in Designer with the existing selection. **Save and use** stores, selects and returns. Save a character first to keep named templates. Choose **Duplicate**, name the copy and save to preserve the original. Each character supports ten templates per format including an undeletable Default. The editor identifies the design currently in use.
+- Drag the six-dot grip to reorder a line, column or value. Release within its own list to move it. Near the edge, the editor pane or phone page scrolls. Escape or dropping outside cancels. Up/down arrows remain available for keyboard and touch.
+- **Use once** returns to the calculator with a temporary layout without changing saved templates. **Save template** stores the design and stays in Designer with the existing selection. **Save and use** stores, selects and returns. Save a character first to keep named templates. Each character supports ten templates per format including an undeletable Default. The editor identifies the design currently in use.
 - **Reset** restores the original layout in the editor. Undo reverses recent changes. Reset sample affects only example values.
 - **Files → Export layout** shares one design, including literal text and labels. Check those for private information. **Files → Import layout** stages a design for review. Use a character backup to transfer both collections and active selections. After importing a replacement character, reload it before editing.
 
